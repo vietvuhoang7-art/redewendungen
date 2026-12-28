@@ -11,7 +11,7 @@
 @font-face{font-family:"Schibsted Grotesk";src:url(schibsted.woff2) format("woff2");font-weight:400 900;font-display:swap}
 </style>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e6ebf0,#0d0f13);--a:light-dark(#b4c6d8,#33445a);--b:light-dark(#d3dbe3,#232c39);--key:light-dark(var(--key-l,#c2330f),var(--key-d,#ff5a36));--glass:light-dark(#ffffff9e,#1b1b2094);--edge:light-dark(#ffffffd9,#ffffff2e);--hi:light-dark(#ffffffb0,#ffffff1c);--ink:light-dark(#111112,#f4f4f2);--mut:light-dark(#434348,#c9c9ce);--line:light-dark(#0000001f,#ffffff24);--soft:var(--hi);--hero:#ff5a36;--on:#111112}
+:root{color-scheme:light dark;--bg:light-dark(#e6ebf0,#0d0f13);--a:light-dark(#b4c6d8,#33445a);--b:light-dark(#d3dbe3,#232c39);--key:light-dark(var(--key-l,#c2330f),var(--key-d,#ff5a36));--glass:light-dark(#ffffff9e,#1b1b2094);--edge:light-dark(#ffffffd9,#ffffff2e);--hi:light-dark(#ffffffb0,#ffffff1c);--ink:light-dark(#111112,#f4f4f2);--mut:light-dark(#434348,#c9c9ce);--line:light-dark(#0000001f,#ffffff24);--soft:var(--hi);--hero:light-dark(var(--hero-l,#ff5a36),var(--hero-d,#ff5a36));--on:light-dark(var(--on-l,#111112),var(--on-d,#111112))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;padding:0 0 100px}
@@ -44,7 +44,9 @@ main{max-width:680px;margin:auto;padding:14px 14px 0;display:block}
 .hero h2 em,.cards em{font-style:normal}
 .hero h2 em,.done em{color:var(--key)}
 .face{display:flex;flex-direction:column;gap:14px;flex:1}
-.front{cursor:pointer}.front h2{margin:0;flex:1;display:flex;flex-direction:column;justify-content:center}
+.pager .hero{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sr:not(:focus-visible){position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
+.front h2{margin:0;flex:1;display:flex;flex-direction:column;justify-content:center}
 .back h2{font-size:30px;line-height:1.02;margin:6px 0 2px}
 .flip-a{animation:fa .16s ease-in forwards}.flip-b{animation:fb .22s ease-out}
 @keyframes fa{to{transform:perspective(1100px) rotateY(88deg)}}@keyframes fb{from{transform:perspective(1100px) rotateY(-88deg)}}
@@ -299,11 +301,14 @@ let kept={},db,tts,mine=null,entries=null,days=null,entLive=false,dayLive=false,
 function paint(c){
   if(!/^#[0-9a-f]{6}$/i.test(c||''))return;hue=c.toLowerCase();
   const lum=c=>{const l=c.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*l[0]+.7152*l[1]+.0722*l[2]};
-  const rgb=[1,3,5].map(i=>parseInt(hue.substr(i,2),16)),y=lum(rgb),s=document.documentElement.style;
+  const rgb=[1,3,5].map(i=>parseInt(hue.substr(i,2),16)),s=document.documentElement.style;
   /* the accent as text: moved towards black or white until it reads on the glass */
   const text=(to,good)=>{for(let k=0;k<=1;k+=.05){const c=rgb.map(v=>Math.round(v+(to-v)*k));if(good(lum(c)))return'rgb('+c+')'}return to?'#fff':'#111'};
   s.setProperty('--key-l',text(0,v=>.72/(v+.05)>=3.3));s.setProperty('--key-d',text(255,v=>(v+.05)/.085>=4.5));
-  s.setProperty('--hero',hue);s.setProperty('--on',y>.18?'#111112':'#ffffff');
+  /* the main button: moved in the same way until it stands out from the card. Black on dark turns white, white on light turns black. */
+  const grey=Math.max(...rgb)-Math.min(...rgb)<24,fill=(k,to,ok,other)=>{let c=rgb,i=0;while(!ok(lum(c))&&i<1){i+=.05;c=rgb.map(v=>Math.round(v+(to-v)*i))}
+    if(i&&grey)c=other;s.setProperty('--hero-'+k,'rgb('+c+')');s.setProperty('--on-'+k,lum(c)>.18?'#111112':'#ffffff')};
+  fill('l',0,v=>.95/(v+.05)>=1.25,[17,17,18]);fill('d',255,v=>(v+.05)/.064>=3,[244,244,242]);
   for(const b of $('sw').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.c===hue);$('own').value=hue;
 }
 let hueTimer;const savePrefs=()=>{if(mine)mine.doc('prefs').set({color:hue,slow,en:english}).catch(()=>{})};
@@ -363,9 +368,9 @@ function page(d){
     add(t,'icon','Einstellungen',GEAR,showSettings);
     w.append(phrase(e.text));h.append(w);
     add(a,'pill full','Karte umdrehen',null,()=>flip());if(tts)add(a,'icon','Ausdruck anhören',ICON,()=>say(e.text));
-    f.append(t,h);if(FREQ[e.f])f.append(el('p','hint',FREQ[e.f][0]));f.append(el('p','','Weißt du, was das heißt? Rate zuerst.'),a);f.onclick=()=>flip();return f};
+    f.append(t,h);if(FREQ[e.f])f.append(el('p','hint',FREQ[e.f][0]));f.append(el('p','','Weißt du, was das heißt? Rate zuerst.'),a);return f};
   const back=()=>{const f=el('div','face back'),t=top(),h=el('h2'),en=el('p','en',e.en),a=el('div','acts');h.append(phrase(e.text));en.lang='en';
-    t.firstChild.textContent=nice(d,{weekday:'short',day:'numeric',month:'short'});t.append(enButton());add(t,'pill','Zurückdrehen',null,()=>flip());
+    t.append(enButton());add(t,'pill sr','Zurückdrehen',null,()=>flip());   /* for keyboard and screen reader */
     f.append(t,h,el('p','sub',e.de),en);
     if(x){const q=el('blockquote'),n=el('p','',x.en);n.lang='en';q.append(el('p','big',x.de),n);f.append(q)}
     a.style.marginTop='auto';
@@ -374,6 +379,8 @@ function page(d){
     if(tts)add(a,'icon','Ausdruck und Beispiel anhören',ICON,()=>sayAll([{de:e.text},...(x?[x]:[])]));
     if(mine)add(a,'icon','Merken',MARK,()=>saveIt(id)).setAttribute('aria-pressed',saved.has(id));
     f.append(a);return f};
+  /* a tap anywhere on the card turns it, except on its buttons or while text is being selected */
+  c.onclick=ev=>{if(ev.target.closest('button,a'))return;const s=getSelection();if(!s.isCollapsed&&c.contains(s.anchorNode))return;flip()};
   const show=()=>{c.replaceChildren(turned.has(d)?back():front());fit(c)};
   let busy=false;
   const flip=()=>{if(busy)return;busy=true;turned.has(d)?turned.delete(d):turned.add(d);
@@ -626,7 +633,7 @@ addEventListener('keydown',ev=>{
   if(k==='ArrowLeft'||k==='ArrowRight')return hit(()=>step(k==='ArrowLeft'?-1:1));
   /* a focused button outside the card keeps its own Space and Enter */
   if(onButton&&!card.contains(a))return;
-  const flipKey=()=>turned.has(card.dataset.d)?card.querySelector('.back .top button').click():card.querySelector('.front').click();
+  const flipKey=()=>{getSelection().removeAllRanges();card.click()};
   if(k===' ')return hit(flipKey);
   if(k==='Enter'&&(!onButton||a===card.querySelector('.acts button')))hit(()=>turned.has(card.dataset.d)?(from='today',go('today',card.dataset.d)):flipKey());
 });
