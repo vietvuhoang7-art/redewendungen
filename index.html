@@ -258,7 +258,7 @@ if('serviceWorker'in navigator){
   for(const n of ['pointerdown','keydown'])addEventListener(n,()=>{used=true},{passive:true});
   addEventListener('load',()=>sw.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r}).catch(()=>{}));
   sw.addEventListener('controllerchange',()=>{if(!had||!sw.controller)return;const ch=new MessageChannel();
-    ch.port1.onmessage=e=>{if(e.data==='rdt-637c3d053803')return;if(!used||document.hidden)location.reload();else waiting=true};
+    ch.port1.onmessage=e=>{if(e.data==='rdt-bde5e84c44c5')return;if(!used||document.hidden)location.reload();else waiting=true};
     sw.controller.postMessage('version',[ch.port2])});
   document.addEventListener('visibilitychange',()=>{if(waiting){location.reload();return}
     if(!document.hidden){used=false;if(reg&&Date.now()-asked>6e4){asked=Date.now();reg.update().catch(()=>{})}}});
@@ -442,7 +442,6 @@ function drawDay(){
       for(const x of [w,a]){const b=el(x===a?'b':'div','',x[0]),n=el('span','en',x[1]);n.lang='en';b.append(n);li.append(b)}u.append(li)});box.append(u)}
   if(FREQ[e.f]){h('Wie oft hört man das?');p('',FREQ[e.f][0]+'.','de');p('en','In Germany '+FREQ[e.f][1]+'.','en')}
   if(e.use_de||e.use_en){h('So benutzt du es');p('',e.use_de,'de');p('en',e.use_en,'en')}
-  if(tts){h('Tempo beim Anhören');const g=el('div','seg');tempo(g);box.append(g)}
   lines('Im Gespräch',e.dialog);
   if(e.words&&e.words.length){h('Passende Wörter');const u=el('ul','voc');
     for(const w of e.words){const li=el('li'),n=el('span','en',w.en);n.lang='en';li.append(el('b','',w.de),n);u.append(li)}box.append(u)}
