@@ -112,6 +112,48 @@ nav button{flex:1;min-height:50px;border-radius:26px;text-align:center;font-weig
 nav [aria-current=page]{background:var(--ink);color:light-dark(#fff,#111);font-weight:700}
 @media(prefers-reduced-transparency:reduce){:root{--glass:light-dark(#fff,#1b1b20)}}
 body{padding-top:env(safe-area-inset-top);padding-bottom:calc(100px + env(safe-area-inset-bottom))}nav{bottom:max(14px,env(safe-area-inset-bottom))}
+/* Computer layout. Needs a wide window and a mouse, so no iPhone ever gets it, not even turned sideways. */
+#side{display:contents}#side>.box,nav .keys{display:none}
+@media (min-width:900px) and (hover:hover){
+body{padding:0 0 32px}
+main{max-width:none;margin:0 0 0 252px;padding:24px 32px 0 0}
+main>section{max-width:1240px;margin-inline:auto}
+nav{left:24px;top:24px;bottom:24px;width:204px;transform:none;flex-direction:column;gap:4px;padding:22px 12px 16px;border-radius:32px}
+nav::before{content:"Redewendung";font:800 25px/1 "Bricolage Grotesque","Schibsted Grotesk",sans-serif;font-stretch:78%;letter-spacing:-.02em;padding:0 12px 20px}
+nav button{flex:none;text-align:left;padding:0 16px;min-height:48px}
+nav button:not([aria-current]):hover,.opt button:not(:disabled):hover{background:var(--hi)}
+nav .keys{display:grid;grid-template-columns:auto 1fr;gap:7px 10px;align-items:center;margin:auto 0 0;padding:0 8px;font-size:14px;line-height:1.25;color:var(--mut)}
+kbd{font:600 12px/20px "Schibsted Grotesk",sans-serif;min-width:22px;padding:0 6px;border-radius:6px;border:1px solid var(--line);background:var(--hi);color:var(--ink);text-align:center}
+#day:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+#side:not([hidden]){display:grid;gap:14px}
+#side[hidden]{display:none}
+#side>.box:not([hidden]){display:block}
+#side .box,#side #pal{margin:0;padding:20px 22px;border-radius:28px}
+#side h3{margin:0 0 6px}
+#side .list b{font-size:18px}
+#side .list button:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+#side .voc li{padding:9px 0;font-size:16px}
+#side .go{margin:10px 0 0}
+#home{min-width:0}.pager{gap:40px}
+.pager .hero{min-height:min(calc(100vh - 128px),760px);padding:24px 32px 30px;border-radius:36px;font-size:18px}
+.back h2{font-size:clamp(40px,4.4vw,60px)}
+.pager .hero .sub{font-size:25px}.pager .hero .en{font-size:19px}.pager .hero blockquote{padding-top:22px;margin-top:10px}.pager .hero blockquote .big{font-size:22px}.pager .hero blockquote p+p{font-size:18px}
+#detail{grid-column:1/-1}
+#detail:not([hidden]){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
+#detail .hero{position:sticky;top:24px;min-height:min(calc(100vh - 56px),640px);padding:24px 30px 30px}
+#detail .hero h2{font-size:clamp(48px,6vw,92px)}
+#info{margin-top:0!important;padding:28px 34px 34px}
+main>#quiz{max-width:860px;padding:32px 40px 40px;min-height:min(calc(100vh - 56px),600px)}
+#quiz .opt{grid-template-columns:1fr 1fr;counter-reset:o}
+#quiz .opt button{counter-increment:o;display:flex;gap:14px;align-items:center;min-height:76px}
+#quiz .opt button::before{content:counter(o);flex:none;font-size:14px;font-weight:700;opacity:.65}
+#coll{padding:30px 34px}
+.cards{grid-template-columns:repeat(auto-fill,minmax(206px,1fr));gap:14px}
+.cards button{min-height:178px;padding:18px}.cards b{font-size:25px}
+.pill:hover,.icon:not(:disabled):hover{border-color:var(--mut)}
+}
+@media (min-width:900px) and (max-width:1139px) and (hover:hover){#day:not([hidden]){grid-template-columns:minmax(0,1fr) 270px}main{padding-right:24px}}
+@media (min-width:900px) and (max-height:620px) and (hover:hover){nav .keys{display:none}}
 </style></head><body>
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
@@ -305,7 +347,7 @@ function page(d){
   show();return c;
 }
 /* the phrase on the front is as large as its longest word and half of the screen allow */
-function fit(c){const h=c.querySelector('.front h2');if(!h||!h.clientWidth)return;const w=h.firstChild,max=Math.min(innerHeight*.46,430);let k=Math.min(112,Math.round(innerWidth*.29));
+function fit(c){const h=c.querySelector('.front h2');if(!h||!h.clientWidth)return;const w=h.firstChild,max=Math.min(innerHeight*.46,430);let k=Math.min(DESK.matches?168:112,Math.round(innerWidth*.29));
   w.style.overflowWrap='normal';
   for(;k>34;k-=2){h.style.fontSize=k+'px';w.style.width='min-content';const wide=w.offsetWidth;w.style.width='';if(wide<=h.clientWidth-4&&w.offsetHeight<=max)break}
   w.style.overflowWrap=''}
@@ -485,6 +527,58 @@ $('q').oninput=$('f').onchange=drawList;
 $('hear').onclick=()=>{const s=shown();if(s&&tts)say(s.e.text)};
 $('save').onclick=()=>{const s=shown();if(s)saveIt(s.v.entry)};
 document.addEventListener('visibilitychange',()=>document.hidden||wake());setInterval(wake,60000);
+/* Computer layout: a side column next to the card, and the keyboard. Runs inside the block of the original script and uses its
+   functions (draw, go, step, dueList, newRound, phrase, nice) and state (tab, open, days, entries, turned, today). */
+const DESK=matchMedia('(min-width:900px) and (hover:hover)');
+{
+const side=el('aside');side.id='side';side.setAttribute('aria-label','Überblick');
+const again=el('div','card box'),words=el('div','card box'),past=el('div','card box');
+side.append(again,words,past,$('pal'));$('day').append(side);
+const keys=el('p','keys');keys.setAttribute('aria-label','Tasten');
+for(const[k,t]of [['Leertaste','Karte umdrehen'],['← →','Tage wechseln'],['Enter','Mehr dazu'],['1–4','Antwort wählen'],['A','Anhören'],['H Q S','Bereich wechseln'],['Esc','Zurück']])keys.append(el('kbd','',k),el('span','',t));
+document.querySelector('nav').append(keys);
+let last='';
+const paintSide=()=>{
+  side.hidden=!!open;if(!DESK.matches||open||tab!=='today'||!entries||!days)return;
+  const d=$('pager').dataset.at||today,e=days[d]&&entries[days[d].entry],due=dueList().length;
+  const old=Object.keys(days).filter(x=>x<today&&entries[days[x].entry]).sort().reverse().slice(0,6);
+  const show=e&&turned.has(d)&&e.words&&e.words.length?e.words:null,key=JSON.stringify([d,due,old,show]);
+  if(key===last)return;last=key;
+  again.hidden=!due;again.replaceChildren(el('h3','',due===1?'1 Ausdruck wartet':due+' Ausdrücke warten'),el('p','en','Zeit zum Wiederholen.'));
+  const b=el('button','go','Wiederholen');b.onclick=()=>{newRound('due');go('quiz')};again.append(b);
+  /* the words would give the answer away, so they come once the card is turned */
+  words.hidden=!show;words.replaceChildren(el('h3','','Passende Wörter'));
+  if(show){const u=el('ul','voc');for(const w of show){const li=el('li'),n=el('span','en',w.en);n.lang='en';li.append(el('b','',w.de),n);u.append(li)}words.append(u)}
+  past.replaceChildren(el('h3','','Letzte Tage'));
+  if(!old.length)past.append(el('p','en','Ab morgen findest du hier deine letzten Ausdrücke.'));
+  else{const u=el('ul','list');for(const x of old){const li=el('li'),b=el('button'),t=el('b');t.append(entries[days[x].entry].text);
+    b.append(t,el('span','',nice(x,{weekday:'long',day:'numeric',month:'long'})));b.onclick=()=>{from='today';go('today',x)};li.append(b);u.append(li)}past.append(u)}
+};
+const draw0=draw;draw=function(){draw0();paintSide()};
+new MutationObserver(paintSide).observe($('pager'),{childList:true,subtree:true,attributes:true,attributeFilter:['data-at']});
+DESK.addEventListener('change',()=>{last='';paintSide();fitAll();if($('pager').dataset.at)jump($('pager').dataset.at,true)});
+addEventListener('keydown',ev=>{
+  if(!DESK.matches||ev.ctrlKey||ev.metaKey||ev.altKey||ev.defaultPrevented)return;
+  const a=document.activeElement,k=ev.key;
+  if(/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)){if(k==='Escape')a.blur();return}
+  const hit=f=>{ev.preventDefault();f()},onButton=/^(BUTTON|A)$/.test(a.tagName),card=[...$('pager').children].find(c=>c.dataset.d===$('pager').dataset.at),home=tab==='today'&&!open&&card;
+  const low=k.toLowerCase();
+  if(low==='h')return hit(()=>$('n-today').click());
+  if(low==='q')return hit(()=>$('n-quiz').click());
+  if(low==='s')return hit(()=>$('n-coll').click());
+  if(k==='/'&&tab==='coll')return hit(()=>$('q').focus());
+  if(tab==='quiz'){const o=$('quiz').querySelectorAll('.opt button')[+k-1];if(/^[1-4]$/.test(k)&&o&&!o.disabled)hit(()=>o.click());return}
+  if(k==='Escape'&&open)return hit(()=>$('back').click());
+  if(low==='a'&&tts){if(open)hit(()=>$('hear').click());else if(home)hit(()=>say(entries[days[card.dataset.d].entry].text));return}
+  if(!home)return;
+  if(k==='ArrowLeft'||k==='ArrowRight')return hit(()=>step(k==='ArrowLeft'?-1:1));
+  /* a focused button outside the card keeps its own Space and Enter */
+  if(onButton&&!card.contains(a))return;
+  const flipKey=()=>turned.has(card.dataset.d)?card.querySelector('.back .top button').click():card.querySelector('.front').click();
+  if(k===' ')return hit(flipKey);
+  if(k==='Enter'&&(!onButton||a===card.querySelector('.acts button')))hit(()=>turned.has(card.dataset.d)?(from='today',go('today',card.dataset.d)):flipKey());
+});
+}
 draw();
 
 (async()=>{
