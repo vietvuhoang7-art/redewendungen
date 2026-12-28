@@ -259,7 +259,7 @@ if('serviceWorker'in navigator){
   for(const n of ['pointerdown','keydown'])addEventListener(n,()=>{used=true},{passive:true});
   addEventListener('load',()=>sw.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r}).catch(()=>{}));
   sw.addEventListener('controllerchange',()=>{if(!had||!sw.controller)return;const ch=new MessageChannel();
-    ch.port1.onmessage=e=>{if(e.data==='rdt-11fc8bae71c5')return;if(!used||document.hidden)location.reload();else waiting=true};
+    ch.port1.onmessage=e=>{if(e.data==='rdt-7dd5e5e98d44')return;if(!used||document.hidden)location.reload();else waiting=true};
     sw.controller.postMessage('version',[ch.port2])});
   document.addEventListener('visibilitychange',()=>{if(waiting){location.reload();return}
     if(!document.hidden){used=false;if(reg&&Date.now()-asked>6e4){asked=Date.now();reg.update().catch(()=>{})}}});
@@ -560,7 +560,9 @@ function localDb(){
   return{local:true,doc,collection:c=>({doc:i=>doc(c+'/'+i),onSnapshot:f=>{(subs[c]=subs[c]||[]).push(f);setTimeout(()=>tell(c),0)}})};
 }
 const light=()=>{const h=new Date().getHours();document.documentElement.dataset.time=h<5||h>=18?'evening':h<11?'morning':'day'};light();
-function wake(){light();const t=isoLocal();if(t!==today){today=t;open=null;round=null;pageKey='';draw();ensure()}}
+let asked=null;
+const newest=()=>Promise.race([fetch('stock.json').then(r=>r.ok?r.json():null),new Promise(r=>setTimeout(r,6000))]).then(j=>{if(j){stock=j;merge();days={...stock.days,...kept}}}).catch(()=>{});
+function wake(){light();const t=isoLocal();if(t!==today){if(asked!==t){asked=t;newest().then(wake);return}today=t;open=null;round=null;pageKey='';draw();ensure()}}
 /* #quiz opens the quiz about today's phrase; the evening reminder links there. */
 let wantQuiz=location.hash==='#quiz';
 function route(){if(wantQuiz&&entries&&days&&days[today]&&entries[days[today].entry]){wantQuiz=false;tab='quiz';newRound('one',days[today].entry);draw();scrollTo(0,0)}}
