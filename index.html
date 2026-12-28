@@ -103,6 +103,15 @@ input[type=search],select{min-height:48px;font-size:16px;padding:0 14px;border:0
 #settings .bar2{display:flex;align-items:center;gap:12px;padding:4px 6px 12px}#settings .bar2 h2{flex:1;margin:0}
 #settings .card{margin-bottom:12px}#settings .card h3{margin:0 0 4px}#settings .card>.en{margin-bottom:14px;font-size:16px}
 #settings .sw{gap:12px}
+/* English is hidden until the EN button shows it (data-en on the root element) */
+:root:not([data-en]) main [lang=en],:root[data-en] .nur-de{display:none!important}
+.enb{flex:none}.enb:not([aria-pressed=true]){color:var(--mut)}
+.pager .top .enb[aria-pressed=true]{color:light-dark(#fff,#111)}.pager .top .enb:not([aria-pressed=true]){color:var(--mut)}
+/* on the long page the button sits next to the menu, always in reach */
+#detail>.enb{position:fixed;z-index:2;right:14px;bottom:max(14px,env(safe-area-inset-bottom));width:62px;height:62px;padding:0;text-align:center;border-radius:50%;-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:0 10px 30px light-dark(#0000001a,#00000059)}
+#detail>.enb:not([aria-pressed=true]){background:linear-gradient(160deg,var(--hi),transparent 45%),var(--glass);color:var(--ink)}
+@media(max-width:600px){body:has(#day:not([hidden]) #detail:not([hidden])) nav{left:14px;transform:none;width:calc(100% - 98px)}}
+html{overflow-anchor:none}
 .sw{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .sw button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line)}
 .sw [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
@@ -122,7 +131,7 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:calc(100px + env(safe-a
 #settings .bar2{padding:14px 8px 18px}
 }
 /* Computer layout. Needs a wide window and a mouse, so no iPhone ever gets it, not even turned sideways. */
-#side,nav .keys{display:none}
+#side,nav .keys,#detail .top .enb{display:none}
 @media (min-width:900px) and (hover:hover){
 body{padding:0 0 32px}
 main{max-width:none;margin:0 0 0 252px;padding:24px 32px 0 0}
@@ -147,7 +156,7 @@ kbd{font:600 12px/20px "Schibsted Grotesk",sans-serif;min-width:22px;padding:0 6
 .pager .hero{min-height:min(calc(100vh - 128px),760px);padding:24px 32px 30px;border-radius:36px;font-size:18px}
 .back h2{font-size:clamp(40px,4.4vw,60px)}
 .pager .hero .sub{font-size:25px}.pager .hero .en{font-size:19px}.pager .hero blockquote{padding-top:22px;margin-top:10px}.pager .hero blockquote .big{font-size:22px}.pager .hero blockquote p+p{font-size:18px}
-#detail{grid-column:1/-1}
+#detail{grid-column:1/-1}#detail .top .enb{display:block}#detail>.enb{display:none}
 #detail:not([hidden]){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
 #detail .hero{position:sticky;top:24px;min-height:min(calc(100vh - 56px),640px);padding:24px 30px 30px}
 #detail .hero h2{font-size:clamp(48px,6vw,92px)}
@@ -297,14 +306,20 @@ function paint(c){
   s.setProperty('--hero',hue);s.setProperty('--on',y>.18?'#111112':'#ffffff');
   for(const b of $('sw').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.c===hue);$('own').value=hue;
 }
-let hueTimer;const savePrefs=()=>{if(mine)mine.doc('prefs').set({color:hue,slow}).catch(()=>{})};
+let hueTimer;const savePrefs=()=>{if(mine)mine.doc('prefs').set({color:hue,slow,en:english}).catch(()=>{})};
 function choose(c){paint(c);try{localStorage.setItem('rdt-color',hue)}catch(e){}
   clearTimeout(hueTimer);hueTimer=setTimeout(()=>{if(mine)savePrefs()},600)}
 for(const[n,c]of COLORS){const b=el('button');b.dataset.c=c;b.style.background=c;b.setAttribute('aria-label',n);b.onclick=()=>choose(c);$('sw').append(b)}
 {const l=el('label','','Eigene'),i=el('input');i.type='color';i.id='own';i.oninput=()=>choose(i.value);l.append(i);$('sw').append(l)}
 {let c;try{c=localStorage.getItem('rdt-color')}catch(e){}paint(c||hue)}
 
-let slow=false;
+let slow=false,english=false;
+/* One switch for all English in the app. The line you are reading stays where it is. */
+function setEnglish(on){english=on;document.documentElement.toggleAttribute('data-en',on);for(const b of document.querySelectorAll('.enb'))b.setAttribute('aria-pressed',on)}
+function toggleEnglish(){
+  const at=open&&[...$('info').querySelectorAll('h3,p:not([lang=en]),li')].find(x=>x.getBoundingClientRect().top>=60),y=at&&at.getBoundingClientRect().top;
+  setEnglish(!english);if(at&&scrollY>0)scrollBy({top:at.getBoundingClientRect().top-y,behavior:'instant'});savePrefs()}
+function enButton(){const b=el('button','pill enb','EN');b.setAttribute('aria-label','Englisch anzeigen');b.setAttribute('aria-pressed',english);b.onclick=ev=>{ev.stopPropagation();toggleEnglish()};return b}
 const talk=async(what,o)=>{try{await tts.speak(what,{language:'de',rate:slow?.7:1,...o})}catch(e){if(e&&e.code==='not_granted'){tts=null;draw()}}};
 const say=t=>talk(t);
 const sayAll=a=>talk(a.map((l,i)=>({text:l.de,voice:i%2?'airy':'buttery',language:'de',rate:slow?.7:1})));
@@ -335,7 +350,7 @@ function drawSettings(){$('set-voice').hidden=!tts;tempo($('tempo'))}
 function row(d){const id=days[d].entry,e=entries[id],n=step4(id),li=el('li'),b=el('button',n>3?'done':''),t=el('b'),k=el('span','steps');
   t.append(phrase(e.text));for(let i=0;i<4;i++)k.append(el('i',i<n?'on':''));
   k.setAttribute('role','img');k.setAttribute('aria-label',n>3?'Gelernt':n+' von 4 Wiederholungen geschafft');
-  b.append(t,Object.assign(el('span','',e.en),{lang:'en'}));if(saved.has(id))b.append(el('span','','Gemerkt'));b.append(k);
+  b.append(t,el('span','nur-de',e.de),Object.assign(el('span','',e.en),{lang:'en'}));if(saved.has(id))b.append(el('span','','Gemerkt'));b.append(k);
   b.onclick=()=>{from=tab;go('today',d)};li.append(b);return li}
 const PAGES=8;let pageKey='';
 function saveIt(id){return mine.doc(id).set({...mineRaw[id],saved:!saved.has(id)}).catch(()=>msg('Merken hat nicht geklappt. Versuch es gleich noch einmal.'))}
@@ -350,7 +365,7 @@ function page(d){
     add(a,'pill full','Karte umdrehen',null,()=>flip());if(tts)add(a,'icon','Ausdruck anhören',ICON,()=>say(e.text));
     f.append(t,h);if(FREQ[e.f])f.append(el('p','hint',FREQ[e.f][0]));f.append(el('p','','Weißt du, was das heißt? Rate zuerst.'),a);f.onclick=()=>flip();return f};
   const back=()=>{const f=el('div','face back'),t=top(),h=el('h2'),en=el('p','en',e.en),a=el('div','acts');h.append(phrase(e.text));en.lang='en';
-    add(t,'pill','Zurückdrehen',null,()=>flip());
+    t.firstChild.textContent=nice(d,{weekday:'short',day:'numeric',month:'short'});t.append(enButton());add(t,'pill','Zurückdrehen',null,()=>flip());
     f.append(t,h,el('p','sub',e.de),en);
     if(x){const q=el('blockquote'),n=el('p','',x.en);n.lang='en';q.append(el('p','big',x.de),n);f.append(q)}
     a.style.marginTop='auto';
@@ -455,16 +470,16 @@ function newRound(mode,id){
   const opts=(right,pool)=>mix([right,...mix([...new Set(pool)].filter(x=>x&&x!==right)).slice(0,3)]);
   const others=i=>all.filter(x=>!x.g||x.g!==entries[i].g);
   const mean=i=>({id:i,ask:'Was bedeutet das?',q:entries[i].text,a:entries[i].de,o:opts(entries[i].de,others(i).map(x=>x.de))});
-  const which=i=>({id:i,ask:'Welcher Ausdruck passt?',q:entries[i].en,a:entries[i].text,o:opts(entries[i].text,others(i).map(x=>x.text))});
+  const which=i=>({id:i,ask:'Welcher Ausdruck passt?',q:english?entries[i].en:entries[i].de,a:entries[i].text,o:opts(entries[i].text,others(i).map(x=>x.text))});
   /* someone says something, the natural reply is one of the four */
   const talkQ=i=>{const e=entries[i],a=reply(e);return a?{id:i,ask:'Jemand sagt zu dir:',q:'„'+e.dialog[0].de+'“',then:'Was antwortest du?',a,o:opts(a,others(i).map(reply)),long:true}:which(i)};
   const situ=i=>{const e=entries[i];return e.sit?{id:i,ask:'Was sagst du in dieser Situation?',q:e.sit,a:e.text,o:opts(e.text,others(i).filter(x=>x.sit).map(x=>x.text)),long:true}:talkQ(i)};
   const word=x=>({ask:'Was heißt das auf Englisch?',q:x.de,a:x.en,o:opts(x.en,voc.map(v=>v.en))});
   let qs;
-  if(mode==='one'&&entries[id])qs=[mean(id),situ(id),talkQ(id),which(id),...mix((entries[id].words||[]).map(word)).slice(0,2)];
+  if(mode==='one'&&entries[id])qs=[mean(id),situ(id),talkQ(id),which(id),...(english?mix((entries[id].words||[]).map(word)).slice(0,2):[])];
   else if(mode==='due')qs=due.slice(0,10).map(x=>({...[situ,talkQ,mean,talkQ][x.step%4](x.i),due:true}));
-  else{mode='mix';const order=mix(ids).sort((a,b)=>(miss[b]||0)-(miss[a]||0)).slice(0,5),m=order.map((i,k)=>[situ,talkQ,mean][k%3](i));
-    qs=mix([...m,...mix(ids.flatMap(i=>entries[i].words||[])).slice(0,8-m.length).map(word)])}
+  else{mode='mix';const order=mix(ids).sort((a,b)=>(miss[b]||0)-(miss[a]||0)).slice(0,english?5:8),m=order.map((i,k)=>[situ,talkQ,mean][k%3](i));
+    qs=mix([...m,...(english?mix(ids.flatMap(i=>entries[i].words||[])).slice(0,8-m.length).map(word):[])])}
   round={qs,i:0,ok:0,mode,only:mode==='one'?id:null};drawQuiz();
 }
 /* one write per answer: the step of the repetition and the count of mistakes */
@@ -489,7 +504,7 @@ function drawQuiz(){
     for(const y of o.children){y.disabled=true;if(y.textContent===x.a)y.className='yes'}
     if(!good)k.className='no';
     const st=el('p','big',good?'Richtig!':'Leider falsch. Richtig ist: '+x.a);st.setAttribute('role','status');b.append(st);
-    if(x.id&&!good){const n=el('p','en',entries[x.id].text+': '+entries[x.id].en);b.append(n)}
+    if(x.id&&!good){const n=el('p','en',entries[x.id].text+': '+entries[x.id][english?'en':'de']);b.append(n)}
     learn(x,good);
     add(R.i+1<R.qs.length?'Weiter':'Ergebnis',()=>{R.i++;drawQuiz();scrollTo(0,0)}).focus()}}
 }
@@ -538,7 +553,7 @@ addEventListener('hashchange',()=>{wantQuiz=location.hash==='#quiz';route()});
 $('n-today').onclick=()=>go('today');
 $('n-quiz').onclick=()=>{if(round&&round.i>=round.qs.length)round=null;go('quiz')};
 $('n-coll').onclick=()=>go('coll');
-$('set-done').onclick=hideSettings;
+$('set-done').onclick=hideSettings;$('detail').append(enButton());
 $('back').onclick=()=>{go(from);from='today'};
 $('d-quiz').onclick=()=>{const s=shown();if(s){newRound('one',s.v.entry);go('quiz')}};
 $('older').innerHTML=LEFT;$('newer').innerHTML=RIGHT;$('older').onclick=()=>step(-1);$('newer').onclick=()=>step(1);
@@ -568,8 +583,9 @@ const side=el('aside');side.id='side';side.setAttribute('aria-label','Überblick
 const again=el('div','card box'),words=el('div','card box'),past=el('div','card box');
 side.append(again,words,past);$('day').append(side);
 const keys=el('p','keys');keys.setAttribute('aria-label','Tasten');
-for(const[k,t]of [['Leertaste','Karte umdrehen'],['← →','Tage wechseln'],['Enter','Mehr dazu'],['1–4','Antwort wählen'],['A','Anhören'],['H Q S E','Bereich wechseln'],['Esc','Zurück']])keys.append(el('kbd','',k),el('span','',t));
+for(const[k,t]of [['Leertaste','Karte umdrehen'],['← →','Tage wechseln'],['Enter','Mehr dazu'],['1–4','Antwort wählen'],['A','Anhören'],['T','Englisch zeigen'],['H Q S E','Bereich wechseln'],['Esc','Zurück']])keys.append(el('kbd','',k),el('span','',t));
 document.querySelector('nav').append(keys);
+document.querySelector('#detail .top').insertBefore(enButton(),$('meta'));
 let last='';
 const paintSide=()=>{
   side.hidden=!!open;if(!DESK.matches||open||tab!=='today'||!entries||!days)return;
@@ -599,6 +615,7 @@ addEventListener('keydown',ev=>{
   if(low==='h')return hit(()=>$('n-today').click());
   if(low==='q')return hit(()=>$('n-quiz').click());
   if(low==='s')return hit(()=>$('n-coll').click());
+  if(low==='t')return hit(toggleEnglish);
   if(low==='e')return hit(showSettings);
   if(k==='Escape'&&tab==='settings')return hit(hideSettings);
   if(k==='/'&&tab==='coll')return hit(()=>$('q').focus());
@@ -630,7 +647,7 @@ draw();
   db.collection('days').onSnapshot(s=>{days={...stock.days,...(kept=map(s))};dayLive=!s.metadata.fromCache;step()},dead);
   const user=db.local?null:await use('user'),id=db.local?'ich':user&&await user.id();
   if(id){mine=db.collection('data/users/'+id);mine.onSnapshot(s=>{const m=map(s);
-    if(m.prefs&&m.prefs.color&&document.activeElement!==$('own'))paint(m.prefs.color);if(m.prefs)slow=!!m.prefs.slow;delete m.prefs;mineRaw=m;mineLive=!s.metadata.fromCache;
+    if(m.prefs&&m.prefs.color&&document.activeElement!==$('own'))paint(m.prefs.color);if(m.prefs){slow=!!m.prefs.slow;setEnglish(!!m.prefs.en)}delete m.prefs;mineRaw=m;mineLive=!s.metadata.fromCache;
     saved=new Set(Object.keys(m).filter(k=>m[k].saved));miss=Object.fromEntries(Object.entries(m).map(([k,v])=>[k,v.miss||0]));draw()},()=>{mine=null;draw()})}
 })();
 }
