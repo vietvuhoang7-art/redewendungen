@@ -90,7 +90,7 @@ a{color:inherit;font-weight:700;overflow-wrap:anywhere;text-underline-offset:3px
 .find{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px;margin-bottom:8px}
 input[type=search],select{min-height:48px;font-size:16px;padding:0 14px;border:0;background:var(--soft);border-radius:14px;width:100%}
 .title{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:4px 0 16px}
-.pick{margin-bottom:16px}.pick .pill{padding:0 14px;font-size:16px}
+.pick{margin-bottom:16px}.pick{gap:4px;flex-wrap:nowrap}.pick .pill{padding:0 6px;font-size:16px;flex:1 1 auto;justify-content:center;text-align:center}
 #quiz h2{font-weight:800;font-size:clamp(28px,8vw,40px);line-height:1.08;letter-spacing:-.025em;margin:8px 0 20px;overflow-wrap:break-word}
 .bar{height:6px;border-radius:3px;background:var(--soft);margin-bottom:18px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
 .opt{display:grid;gap:10px;margin-bottom:18px}
@@ -254,7 +254,7 @@ if('serviceWorker'in navigator){
   for(const n of ['pointerdown','keydown'])addEventListener(n,()=>{used=true},{passive:true});
   addEventListener('load',()=>sw.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r}).catch(()=>{}));
   sw.addEventListener('controllerchange',()=>{if(!had||!sw.controller)return;const ch=new MessageChannel();
-    ch.port1.onmessage=e=>{if(e.data==='rdt-98f956aa311f')return;if(!used||document.hidden)location.reload();else waiting=true};
+    ch.port1.onmessage=e=>{if(e.data==='rdt-8391bdf50814')return;if(!used||document.hidden)location.reload();else waiting=true};
     sw.controller.postMessage('version',[ch.port2])});
   document.addEventListener('visibilitychange',()=>{if(waiting){location.reload();return}
     if(!document.hidden){used=false;if(reg&&Date.now()-asked>6e4){asked=Date.now();reg.update().catch(()=>{})}}});
@@ -504,7 +504,7 @@ function drawQuiz(){
   if(!R.qs.length){b.append(el('p','','Sobald du die erste Redewendung gesehen hast, geht das Quiz los.'));round=null;return}
   /* what the quiz is about: today's phrase, the ones due for repetition, or all seen so far */
   {const n=dueList().length,g=el('div','seg pick');g.setAttribute('role','group');g.setAttribute('aria-label','Was willst du üben?');
-    for(const[m,t]of [['today','Heute'],['due','Wiederholen'+(n?' ('+n+')':'')],['mix','Gemischt']]){if(m==='due'&&!n&&R.mode!=='due')continue;
+    for(const[m,t]of [['today','Heute'],['due','Wiederholen'],['mix','Gemischt']]){if(m==='due'&&!n&&R.mode!=='due')continue;
       const k=el('button','pill',t);k.setAttribute('aria-pressed',m==='today'?R.mode==='one':R.mode===m);k.onclick=()=>{newRound(m);scrollTo(0,0)};g.append(k)}b.append(g)}
   const bar=el('div','bar'),fill=el('i');fill.style.width=100*R.i/R.qs.length+'%';bar.append(fill);b.append(bar);
   if(!x){const left=dueList().length;b.append(el('p','en','Geschafft'),el('h2','',R.ok+' von '+R.qs.length+' richtig'),
