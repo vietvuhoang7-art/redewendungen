@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Redewendung des Tages</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Redewendung"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#e6ebf0" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0d0f13" media="(prefers-color-scheme:dark)">
+<style>
+@font-face{font-family:"Bricolage Grotesque";src:url(bricolage.woff2) format("woff2");font-weight:700 800;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"Schibsted Grotesk";src:url(schibsted.woff2) format("woff2");font-weight:400 900;font-display:swap}
+</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6ebf0,#0d0f13);--a:light-dark(#b4c6d8,#33445a);--b:light-dark(#d3dbe3,#232c39);--key:light-dark(var(--key-l,#c2330f),var(--key-d,#ff5a36));--glass:light-dark(#ffffff9e,#1b1b2094);--edge:light-dark(#ffffffd9,#ffffff2e);--hi:light-dark(#ffffffb0,#ffffff1c);--ink:light-dark(#111112,#f4f4f2);--mut:light-dark(#434348,#c9c9ce);--line:light-dark(#0000001f,#ffffff24);--soft:var(--hi);--hero:#ff5a36;--on:#111112}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;padding:0 0 100px}
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+:root[data-time=morning]{--bg:light-dark(#f3ece2,#14110d);--a:light-dark(#ecc99c,#54402a);--b:light-dark(#cfdbe2,#26303a)}
+:root[data-time=evening]{--bg:light-dark(#dcdde8,#0a0b12);--a:light-dark(#9fa3c6,#2c3058);--b:light-dark(#c9b9c6,#33263a)}
+.sky i{position:absolute;border-radius:50%}
+.sky i:nth-child(1){width:96vmin;height:96vmin;right:-30vmin;top:-16vmin;background:linear-gradient(200deg,var(--a),var(--b))}
+.sky i:nth-child(2){width:70vmin;height:70vmin;left:-28vmin;top:48vh;background:linear-gradient(20deg,var(--a),var(--b))}
+.sky i:nth-child(3){width:36vmin;height:36vmin;right:-8vmin;bottom:4vh;background:linear-gradient(90deg,var(--b),var(--a))}
+.hero,.card,.quizrow,nav{background:linear-gradient(160deg,var(--hi),transparent 45%),var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);border:1px solid var(--edge);box-shadow:0 10px 30px light-dark(#0000001a,#00000059)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+p,h2,h3,ul{margin:0;padding:0}ul{list-style:none}
+main{max-width:680px;margin:auto;padding:14px 14px 0;display:block}
+.card{border-radius:28px;padding:20px}
+.note{padding:8px 10px 14px;font-weight:500}
+.en{color:var(--mut)}
+.hero{border-radius:32px;padding:14px 18px 20px;min-height:min(50vh,430px);display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:500}
+.top span{flex:1}
+.hero.open{min-height:300px}
+#meta{font-size:15px;color:var(--mut);font-weight:400;text-align:right}
+.pill{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--edge);background:var(--hi);font-weight:700}
+.pill[aria-pressed=true]{background:var(--ink);color:light-dark(#fff,#111);border-color:transparent}
+.pill.full{background:var(--hero);color:var(--on);border-color:transparent}
+.hero h2,.title,#quiz h2{font-family:"Bricolage Grotesque","Schibsted Grotesk",system-ui,sans-serif;font-stretch:78%}
+.hero h2{font-weight:800;font-size:clamp(40px,13vw,72px);line-height:.95;letter-spacing:-.03em;margin:auto 0 0;hyphens:manual;overflow-wrap:break-word}
+.hero h2 em,.cards em{font-style:normal}
+.hero h2 em,.done em{color:var(--key)}
+.face{display:flex;flex-direction:column;gap:14px;flex:1}
+.front{cursor:pointer}.front h2{margin:0;flex:1;display:flex;flex-direction:column;justify-content:center}
+.back h2{font-size:30px;line-height:1.02;margin:6px 0 2px}
+.flip-a{animation:fa .16s ease-in forwards}.flip-b{animation:fb .22s ease-out}
+@keyframes fa{to{transform:perspective(1100px) rotateY(88deg)}}@keyframes fb{from{transform:perspective(1100px) rotateY(-88deg)}}
+.hero .sub{font-size:19px;line-height:1.35;font-weight:500;max-width:30em}
+.acts .pill:disabled{opacity:.5}
+#undo{font-size:16px}#undo button{font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px}
+.who li{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.who b{font-weight:700}.who span{display:block;font-weight:400}
+.acts .pill{padding:0 14px;font-size:16px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.pager{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:-14px -14px 0;padding:14px 14px 34px;scrollbar-width:none}
+.pager::-webkit-scrollbar{display:none}
+.pager .hero{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;min-height:min(70vh,620px);font-size:16px}
+.pager .top{font-size:15px;color:var(--mut);font-weight:400}.pager .top .pill{font-size:15px;color:var(--ink)}
+.hint{color:var(--mut);margin-bottom:-12px}
+.hero blockquote{margin:2px 0 4px;padding:14px 0 0;border-top:1px solid var(--line)}
+.hero blockquote p+p{font-size:16px;color:var(--mut)}
+.icon{width:44px;height:44px;border-radius:50%;padding:10px;border:1px solid var(--edge);background:var(--hi)}.icon svg{width:22px;height:22px;display:block}
+.icon[aria-pressed=true]{background:var(--ink);color:light-dark(#fff,#111)}
+.turn{display:flex;justify-content:space-between;align-items:center;margin-top:-18px;gap:10px}
+.turn p{flex:1;text-align:center;font-weight:500}
+.icon:disabled{opacity:.35;cursor:default}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px}
+.badge{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:11px;background:var(--mut);color:light-dark(#fff,#111);font-size:14px;font-weight:700;line-height:22px;text-align:center}
+.quizrow{display:flex;align-items:center;gap:14px;width:100%;margin:12px 0;padding:14px 20px;min-height:72px;border-radius:28px}
+.quizrow b{display:block;font-size:19px;font-weight:700;line-height:1.25}.quizrow div{flex:1}.quizrow span{color:var(--mut);font-size:15px}
+.quizrow svg{width:24px;height:24px;flex:none}
+h3{font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.015em;margin:30px 0 8px}
+.card>h3:first-child{margin-top:0}
+.card>p{margin-bottom:8px;max-width:64ch}
+.big{font-size:19px;font-weight:500;line-height:1.4}
+.list li+li{border-top:1px solid var(--line)}
+.list button{display:block;width:100%;padding:13px 0}
+.list b{display:block;font-size:20px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.list span{display:block;color:var(--mut);font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.cards button{width:100%;height:100%;min-height:158px;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:22px;border:1px dashed light-dark(#00000038,#ffffff3d);color:var(--mut)}
+.cards b{font:800 21px/1.05 "Bricolage Grotesque","Schibsted Grotesk",sans-serif;font-stretch:80%;letter-spacing:-.015em;overflow-wrap:break-word}
+.cards span{font-size:14px;line-height:1.3}
+.cards .done{background:light-dark(#fff,#ffffff26);border:1px solid var(--edge);color:var(--ink);box-shadow:0 6px 18px light-dark(#00000017,#00000059)}
+.steps{margin-top:auto;display:flex;gap:4px;padding-top:8px}.steps i{height:5px;flex:1;border-radius:3px;background:var(--line)}.steps .on{background:var(--mut)}.done .steps .on{background:var(--ink)}
+.dlg li{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;background:var(--soft);border-radius:16px;padding:12px 8px 12px 16px;margin-bottom:8px}
+.say{width:44px;height:44px;padding:10px}.say svg{width:24px;height:24px;display:block}
+.voc li{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.voc b{font-weight:500}
+a{color:inherit;font-weight:700;overflow-wrap:anywhere;text-underline-offset:3px}
+.find{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px;margin-bottom:8px}
+input[type=search],select{min-height:48px;font-size:16px;padding:0 14px;border:0;background:var(--soft);border-radius:14px;width:100%}
+.title{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:4px 0 16px}
+#quiz h2{font-weight:800;font-size:clamp(28px,8vw,40px);line-height:1.08;letter-spacing:-.025em;margin:8px 0 20px;overflow-wrap:break-word}
+.bar{height:6px;border-radius:3px;background:var(--soft);margin-bottom:18px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+.opt{display:grid;gap:10px;margin-bottom:18px}
+.opt button{min-height:56px;padding:12px 16px;background:var(--soft);border-radius:16px;font-weight:500;border:2px solid transparent}
+.opt .yes{background:light-dark(#17693a,#7fe0a3);color:light-dark(#fff,#0c1f13)}.opt .no{border-color:var(--ink);text-decoration:line-through}
+.opt button:disabled{cursor:default}
+.go~.go{background:var(--soft);color:var(--ink)}
+.go{min-height:54px;padding:0 24px;border-radius:27px;background:var(--hero);color:var(--on);font-weight:700;margin:18px 8px 0 0}
+#pal{margin-top:12px}
+#pal p{font-weight:700;margin-bottom:10px}
+.sw{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line)}
+.sw [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+.sw label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:500}
+.sw input{width:44px;height:44px;padding:0;border:0;background:none}
+nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(calc(100% - 28px),420px);z-index:2;display:flex;padding:5px;border-radius:32px}
+nav button{flex:1;min-height:50px;border-radius:26px;text-align:center;font-weight:500}
+nav [aria-current=page]{background:var(--ink);color:light-dark(#fff,#111);font-weight:700}
+@media(prefers-reduced-transparency:reduce){:root{--glass:light-dark(#fff,#1b1b20)}}
+body{padding-top:env(safe-area-inset-top);padding-bottom:calc(100px + env(safe-area-inset-bottom))}nav{bottom:max(14px,env(safe-area-inset-bottom))}
+</style></head><body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<main>
+<p class="note" id="msg" role="status">Die heutige Redewendung wird geladen …</p>
+<section id="day" hidden>
+ <div id="home">
+  <div class="pager" id="pager" tabindex="0" role="group" aria-label="Ausdrücke der letzten Tage"></div>
+  <div class="turn"><button class="icon" id="older" aria-label="Einen Tag zurück"></button><p id="where"></p><button class="icon" id="newer" aria-label="Einen Tag vor"></button></div>
+ </div>
+ <div id="detail" hidden>
+  <div class="hero open"><div class="top"><button class="pill" id="back">Zurück</button><span id="meta"></span></div>
+   <h2 id="phrase"></h2>
+   <div class="acts"><button class="pill full" id="d-quiz">Quiz dazu</button><button class="pill" id="hear" hidden>Anhören</button><button class="pill" id="save" aria-pressed="false" hidden>Merken</button></div></div>
+  <div class="card" id="info" style="margin-top:12px"></div>
+ </div>
+ <div id="pal" class="card" hidden><p>Welche Farbe soll die App haben?</p><div class="sw" id="sw"></div></div>
+</section>
+<section id="quiz" class="card" hidden></section>
+<section id="coll" class="card" hidden>
+ <h2 class="title">Sammlung</h2>
+ <p id="count" class="big" style="margin:-8px 0 14px"></p>
+ <div class="find"><input id="q" type="search" placeholder="Suchen" aria-label="Sammlung durchsuchen"><select id="f" aria-label="Filtern"><option value="">Alle</option><option value="saved">Gemerkt</option><option value="done">Gelernt</option><option value="todo">Noch offen</option><option>Redewendung</option><option>Umgangssprache</option><option>Alltagswort</option><option>Trend</option><option value="derb">Derb</option><option value="known">Kenn ich</option></select></div>
+ <ul class="cards" id="list"></ul><p id="none" class="en" hidden></p>
+</section>
+</main>
+<nav><button id="n-today">Heute</button><button id="n-quiz">Quiz</button><button id="n-coll">Sammlung</button></nav>
+<script>
+/* Day picking. Never repeats an entry within GAP days of any other day it is planned or shown. */
+const GAP=14;
+const dayNo=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const isoLocal=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function pickFor(date,entries,days,planned,soon){
+  const n=dayNo(date),month=+date.slice(5,7),last={},near=new Set();
+  for(const[d,v]of Object.entries(days)){const k=dayNo(d);
+    for(const id of [v.entry,...(v.was||[])]){
+      if(Math.abs(k-n)<GAP)near.add(id);
+      if(k<n)last[id]=Math.max(last[id]??-1,k)}}
+  let ok=Object.keys(entries).sort().filter(id=>!near.has(id)&&!entries[id].known&&(!entries[id].season||entries[id].season.includes(month)));
+  if(planned&&ok.includes(planned))return planned;
+  /* a stand-in must not be planned for one of the days close by */
+  if(soon){const far=ok.filter(id=>!soon.has(id));if(far.length)ok=far}
+  const fresh=ok.filter(id=>!(id in last)),old=ok.filter(id=>id in last).sort((a,b)=>last[a]-last[b]||(a<b?-1:1));
+  if(old.length&&!fresh.length)return old[0];
+  const seasonal=fresh.filter(id=>entries[id].season);
+  const pool=seasonal.length?seasonal:fresh;
+  return pool.length?pool[(n*7)%pool.length]:null;
+}
+</script>
+<script>
+/* Stands in for the parts of Claude that the original app uses. Database: none, so the app keeps everything on this phone.
+   Voice: the speech output of the device. */
+{
+let keep=[],voices=[];
+const synth=window.speechSynthesis;
+const load=()=>{voices=synth.getVoices()};
+if(synth){load();synth.addEventListener&&synth.addEventListener('voiceschanged',load)}
+const german=()=>{const de=voices.filter(v=>/^de[-_]DE/i.test(v.lang));
+  const rank=v=>(/premium/i.test(v.name+v.voiceURI)?4:/enhanced|erweitert/i.test(v.name+v.voiceURI)?3:/anna/i.test(v.name)?2:0)+(v.localService?1:0);
+  return de.sort((a,b)=>rank(b)-rank(a))[0]};
+const info=t=>{const m=document.getElementById('msg');m.textContent=t;m.hidden=!t};
+const NOSOUND='Kein Ton? Prüfe Lautstärke und Stummschalter. Hilft das nicht, schließe die App ganz und öffne sie neu.';
+/* must stay synchronous up to synth.speak: the iPhone only allows sound that starts with the tap */
+const speak=(what,o={})=>{
+  if(!voices.length)load();
+  if(synth.speaking||synth.pending)synth.cancel();
+  if(synth.paused)synth.resume();
+  const list=typeof what==='string'?[{text:what,...o}]:what,voice=german();let begun=false;
+  keep=list.map((l,i)=>{const u=new SpeechSynthesisUtterance(l.text);u.lang='de-DE';if(voice)u.voice=voice;u.rate=l.rate||1;
+    if(list.length>1)u.pitch=i%2?1.15:.95;
+    u.onstart=()=>{begun=true;const m=document.getElementById('msg');if(m.textContent===NOSOUND)info('')};
+    u.onerror=e=>{if(!/interrupted|canceled/.test(e.error||'')&&!begun)info(NOSOUND)};return u});
+  const mine=keep;keep.forEach(u=>synth.speak(u));
+  setTimeout(()=>{if(!begun&&keep===mine)info(NOSOUND)},4000);
+  return Promise.resolve()};
+window.claude={use:async n=>n==='tts'&&synth?{speak}:null};
+
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+addEventListener('DOMContentLoaded',()=>{
+  const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s)e.textContent=s;return e};
+  /* Safari and the installed app store their data apart, so say so before anyone starts learning in the wrong place */
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),app=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+  if(ios&&!app){const p=el('p','note','Du bist in Safari. Füge die Seite zum Home-Bildschirm hinzu und lerne dort: Dein Fortschritt wird in Safari und in der App getrennt gespeichert. '),a=el('a','','Anleitung');a.href='start.html';p.append(a);document.querySelector('main').prepend(p)}
+  /* backup of days, progress and colour */
+  const box=el('div'),h=el('p','','Dein Fortschritt'),t=el('p','en','Er liegt nur auf diesem Gerät. Sichere ihn ab und zu als Datei.'),r=el('div','acts'),
+    out=el('button','pill','Sichern'),inn=el('button','pill','Wiederherstellen'),file=el('input'),say=el('p','en');
+  box.id='backup';box.style.marginTop='22px';t.style.fontWeight='400';say.style.cssText='font-weight:400;margin-top:10px';say.setAttribute('role','status');
+  file.type='file';file.accept='.json,application/json';file.hidden=true;
+  out.onclick=async()=>{const text=JSON.stringify({app:'redewendung',v:1,data:JSON.parse(localStorage.getItem('rdt-local')||'{}'),color:localStorage.getItem('rdt-color')});
+    const f=new File([text],'redewendung-'+isoLocal()+'.json',{type:'application/json'});
+    if(ios&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});say.textContent='Gesichert.'}catch(e){if(e.name!=='AbortError')say.textContent='Das hat nicht geklappt.'}return}
+    const a=el('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);say.textContent='Gesichert.'};
+  inn.onclick=()=>file.click();
+  file.onchange=async()=>{try{const j=JSON.parse(await file.files[0].text());
+      if(j.app!=='redewendung'||!j.data||typeof j.data!=='object')throw 0;
+      localStorage.setItem('rdt-local',JSON.stringify(j.data));if(/^#[0-9a-f]{6}$/i.test(j.color||''))localStorage.setItem('rdt-color',j.color);location.reload()}
+    catch(e){say.textContent='Diese Datei ist keine Sicherung dieser App.'}file.value=''};
+  r.append(out,inn,file);box.append(h,t,r,say);document.getElementById('pal').append(box);
+});
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};
+const nice=(d,o)=>new Date(d+'T12:00').toLocaleDateString('de-DE',o||{day:'numeric',month:'long',year:'numeric'});
+const svg=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LEFT=svg('M15 5l-7 7 7 7'),RIGHT=svg('M9 5l7 7-7 7'),MARK=svg('M6 4h12v16l-6-4.500L6 20z');
+const ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l6 5V4L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg>';
+const COLORS=[['Koralle','#ff5a36'],['Kobalt','#1f3dff'],['Gelb','#ffd60a'],['Mint','#3ddc97'],['Rosa','#ff8fc7'],['Flieder','#b79cff'],['Schwarz','#111112']];
+/* tab: today|quiz|coll. open: a date whose explanation is open, or null for the start screen. */
+/* stock.json holds the entries written in advance and a 3-year plan (one entry per date).
+   The database holds newer entries and changes to stock entries; it wins field by field. */
+let stock={entries:{},plan:[]},own=null;
+const merge=()=>{if(!own)return;entries={...stock.entries};for(const i in own)entries[i]={...stock.entries[i],...own[i]};for(const i in entries)if(!entries[i].text)delete entries[i]};
+const planned=d=>stock.start?Object.keys(stock.entries)[stock.plan[dayNo(d)-dayNo(stock.start)]]:null;
+const pick=(d,e)=>pickFor(d,e,days,planned(d),new Set(Array.from({length:2*GAP-1},(_,i)=>planned(isoLocal(new Date(+d.slice(0,4),d.slice(5,7)-1,+d.slice(8)+i-GAP+1))))));
+let kept={},db,tts,mine=null,entries=null,days=null,entLive=false,dayLive=false,saved=new Set(),miss={},mineRaw={},mineLive=false,open=null,tab='today',today=isoLocal(),writing=false,round=null,from='today',swapped=null,hue='#ff5a36';
+
+function paint(c){
+  if(!/^#[0-9a-f]{6}$/i.test(c||''))return;hue=c.toLowerCase();
+  const lum=c=>{const l=c.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*l[0]+.7152*l[1]+.0722*l[2]};
+  const rgb=[1,3,5].map(i=>parseInt(hue.substr(i,2),16)),y=lum(rgb),s=document.documentElement.style;
+  /* the accent as text: moved towards black or white until it reads on the glass */
+  const text=(to,good)=>{for(let k=0;k<=1;k+=.05){const c=rgb.map(v=>Math.round(v+(to-v)*k));if(good(lum(c)))return'rgb('+c+')'}return to?'#fff':'#111'};
+  s.setProperty('--key-l',text(0,v=>.72/(v+.05)>=3.3));s.setProperty('--key-d',text(255,v=>(v+.05)/.085>=4.5));
+  s.setProperty('--hero',hue);s.setProperty('--on',y>.18?'#111112':'#ffffff');
+  for(const b of $('sw').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.c===hue);$('own').value=hue;
+}
+let hueTimer;const savePrefs=()=>{if(mine)mine.doc('prefs').set({color:hue,slow}).catch(()=>{})};
+function choose(c){paint(c);try{localStorage.setItem('rdt-color',hue)}catch(e){}
+  clearTimeout(hueTimer);hueTimer=setTimeout(()=>{if(mine)savePrefs()},600)}
+for(const[n,c]of COLORS){const b=el('button');b.dataset.c=c;b.style.background=c;b.setAttribute('aria-label',n);b.onclick=()=>choose(c);$('sw').append(b)}
+{const l=el('label','','Eigene'),i=el('input');i.type='color';i.id='own';i.oninput=()=>choose(i.value);l.append(i);$('sw').append(l)}
+{let c;try{c=localStorage.getItem('rdt-color')}catch(e){}paint(c||hue)}
+
+let slow=false;
+const talk=async(what,o)=>{try{await tts.speak(what,{language:'de',rate:slow?.7:1,...o})}catch(e){if(e&&e.code==='not_granted'){tts=null;draw()}}};
+const say=t=>talk(t);
+const sayAll=a=>talk(a.map((l,i)=>({text:l.de,voice:i%2?'airy':'buttery',language:'de',rate:slow?.7:1})));
+/* the keyword of a phrase: its longest noun, else its longest word */
+function phrase(t){const h=document.createDocumentFragment(),w=t.split(/([^\p{L}-]+)/u);let best=-1,top=-1;
+  w.forEach((x,i)=>{if(i%2||!x)return;const n=x.length+(i&&/^\p{Lu}/u.test(x)||/^\p{Lu}/u.test(x)&&w.length<3?100:0);if(n>=top){top=n;best=i}});
+  w.forEach((x,i)=>h.append(i===best?el('em','',x):x));return h}
+const FREQ={3:['Hört man ständig','you hear it all the time'],2:['Hört man oft','you hear it often'],1:['Hört man ab und zu','you hear it now and then']};
+const step4=i=>entries[i]&&entries[i].known?4:Math.min(4,(mineRaw[i]||{}).step||0);
+const msg=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
+const shown=()=>{const d=open||today,v=days&&days[d];return v&&entries&&entries[v.entry]?{d,v,e:entries[v.entry]}:null};
+const seenDays=()=>{const s=new Set();return Object.keys(days||{}).filter(d=>d<=today).sort().reverse().filter(d=>{const i=days[d].entry;if(!entries||!entries[i]||s.has(i))return false;s.add(i);return true})};
+const go=(t,d=null)=>{tab=t;open=d;draw();scrollTo(0,0)};
+
+function draw(){
+  $('day').hidden=tab!=='today'||!shown();$('coll').hidden=tab!=='coll';$('quiz').hidden=tab!=='quiz';
+  for(const t of ['today','quiz','coll'])t===tab?$('n-'+t).setAttribute('aria-current','page'):$('n-'+t).removeAttribute('aria-current');
+  {const n=dueList().length,q=$('n-quiz');q.textContent='Quiz';if(n){const g=el('span','badge',n);g.setAttribute('aria-label',n+' zum Wiederholen');q.append(g)}}
+  if(tab==='today')drawDay();else if(tab==='coll')drawList();else if(!round)newRound();
+}
+function row(d){const id=days[d].entry,e=entries[id],n=step4(id),li=el('li'),b=el('button',n>3?'done':''),t=el('b'),k=el('span','steps');
+  t.append(phrase(e.text));for(let i=0;i<4;i++)k.append(el('i',i<n?'on':''));
+  k.setAttribute('role','img');k.setAttribute('aria-label',n>3?'Gelernt':n+' von 4 Wiederholungen geschafft');
+  b.append(t,Object.assign(el('span','',e.en),{lang:'en'}));if(saved.has(id))b.append(el('span','','Gemerkt'));b.append(k);
+  b.onclick=()=>{from=tab;go('today',d)};li.append(b);return li}
+const PAGES=8;let pageKey='';
+function saveIt(id){return mine.doc(id).set({...mineRaw[id],saved:!saved.has(id)}).catch(()=>msg('Merken hat nicht geklappt. Versuch es gleich noch einmal.'))}
+const turned=new Set();   /* days whose card shows its back */
+function page(d){
+  const id=days[d].entry,e=entries[id],c=el('article','hero'),x=(e.ex||e.dialog||[])[0];c.dataset.d=d;
+  const top=()=>{const t=el('div','top');t.append(el('span','',nice(d,{weekday:'long',day:'numeric',month:'long'})));return t};
+  const add=(box,cls,label,html,f)=>{const b=el('button',cls,html?null:label);if(html){b.innerHTML=html;b.setAttribute('aria-label',label)}b.onclick=ev=>{ev.stopPropagation();f()};box.append(b);return b};
+  const front=()=>{const f=el('div','face front'),t=top(),h=el('h2'),w=el('span'),a=el('div','acts');
+    if(d===today)add(t,'pill','Farbe',null,()=>{const p=$('pal');p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({block:'nearest'})});
+    w.append(phrase(e.text));h.append(w);
+    add(a,'pill full','Karte umdrehen',null,()=>flip());if(tts)add(a,'icon','Ausdruck anhören',ICON,()=>say(e.text));
+    f.append(t,h);if(FREQ[e.f])f.append(el('p','hint',FREQ[e.f][0]));f.append(el('p','','Weißt du, was das heißt? Rate zuerst.'),a);f.onclick=()=>flip();return f};
+  const back=()=>{const f=el('div','face back'),t=top(),h=el('h2'),en=el('p','en',e.en),a=el('div','acts');h.append(phrase(e.text));en.lang='en';
+    add(t,'pill','Zurückdrehen',null,()=>flip());
+    f.append(t,h,el('p','sub',e.de),en);
+    if(x){const q=el('blockquote'),n=el('p','',x.en);n.lang='en';q.append(el('p','big',x.de),n);f.append(q)}
+    a.style.marginTop='auto';
+    add(a,'pill full','Mehr dazu',null,()=>{from='today';go('today',d)});
+    add(a,'pill','Quiz',null,()=>{newRound('one',id);go('quiz')});
+    if(tts)add(a,'icon','Ausdruck und Beispiel anhören',ICON,()=>sayAll([{de:e.text},...(x?[x]:[])]));
+    if(mine)add(a,'icon','Merken',MARK,()=>saveIt(id)).setAttribute('aria-pressed',saved.has(id));
+    f.append(a);return f};
+  const show=()=>{c.replaceChildren(turned.has(d)?back():front());fit(c)};
+  let busy=false;
+  const flip=()=>{if(busy)return;busy=true;turned.has(d)?turned.delete(d):turned.add(d);
+    const end=()=>{show();c.className='hero flip-b';busy=false;c.querySelector('.acts button').focus({preventScroll:true,focusVisible:false});setTimeout(()=>c.classList.remove('flip-b'),240)};
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches){end();c.className='hero'}else{c.classList.add('flip-a');setTimeout(end,160)}};
+  show();return c;
+}
+/* the phrase on the front is as large as its longest word and half of the screen allow */
+function fit(c){const h=c.querySelector('.front h2');if(!h||!h.clientWidth)return;const w=h.firstChild,max=Math.min(innerHeight*.46,430);let k=Math.min(112,Math.round(innerWidth*.29));
+  w.style.overflowWrap='normal';
+  for(;k>34;k-=2){h.style.fontSize=k+'px';w.style.width='min-content';const wide=w.offsetWidth;w.style.width='';if(wide<=h.clientWidth-4&&w.offsetHeight<=max)break}
+  w.style.overflowWrap=''}
+const fitAll=()=>[...$('pager').children].forEach(fit);
+addEventListener('resize',fitAll);if(document.fonts){document.fonts.ready.then(fitAll);document.fonts.addEventListener('loadingdone',fitAll)}
+const recentDays=()=>Object.keys(days).filter(d=>d<=today&&entries[days[d].entry]).sort().slice(-PAGES);
+function drawHome(){
+  const ds=recentDays(),key=JSON.stringify([ds.map(d=>[d,days[d].entry,entries[days[d].entry].en,saved.has(days[d].entry)]),!!tts,!!mine,today]);
+  if(key===pageKey)return;
+  const p=$('pager'),first=!pageKey,at=p.dataset.at;pageKey=key;
+  p.replaceChildren(...ds.map(page));
+  fitAll();jump(first||!ds.includes(at)?ds[ds.length-1]:at,true);
+}
+function jump(d,now){const p=$('pager'),c=[...p.children].find(x=>x.dataset.d===d);if(!c)return;
+  p.scrollTo({left:c.offsetLeft-p.offsetLeft-(p.clientWidth-c.offsetWidth)/2,behavior:now||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});where(d)}
+function where(d){const p=$('pager'),ds=[...p.children].map(x=>x.dataset.d),i=ds.indexOf(d);p.dataset.at=d;
+  $('older').disabled=i<=0;$('newer').disabled=i>=ds.length-1;
+  const n=dayNo(today)-dayNo(d);$('where').textContent=ds.length<2?'':n===0?'Heute':n===1?'Gestern':n===2?'Vorgestern':'Vor '+n+' Tagen'}
+function step(k){const p=$('pager'),ds=[...p.children].map(x=>x.dataset.d),d=ds[ds.indexOf(p.dataset.at)+k];if(d)jump(d)}
+function drawDay(){
+  const s=shown();if(!s)return;const{d,v,e}=s,id=v.entry;
+  $('home').hidden=!!open;$('detail').hidden=!open;if(open)$('pal').hidden=true;
+  if(!open){drawHome();return}
+  $('meta').textContent=nice(d,{day:'numeric',month:'long'})+' · '+(e.type||'Redewendung')+(e.tone==='derb'?' · derb':'');
+  $('phrase').replaceChildren(phrase(e.text));$('hear').hidden=!tts;$('save').hidden=!mine;
+  $('save').setAttribute('aria-pressed',saved.has(id));$('save').textContent=saved.has(id)?'Gemerkt':'Merken';
+  const box=$('info');box.textContent='';
+  const h=t=>box.append(el('h3','',t)),p=(c,t,l)=>{if(!t)return;const x=el('p',c,t);x.lang=l;box.append(x)};
+  h('Bedeutung');p('big',e.de,'de');p('en',e.en,'en');
+  if(e.literal)p('en','Literally: '+e.literal,'en');
+  if(e.eq)p('en','In English you might say: '+e.eq,'en');
+  if(v.news&&(v.news.de||v.news.en)){h('Warum gerade jetzt');p('',v.news.de,'de');p('en',v.news.en,'en');
+    if(/^https:\/\//.test(v.news.url||'')){const x=el('p'),a=el('a','',v.news.source||'Zur Quelle');a.href=v.news.url;a.target='_blank';a.rel='noopener';x.append(a);box.append(x)}}
+  h('Wann sagt man das?');p('',e.when_de,'de');p('en',e.when_en,'en');
+  if(/^[jvn]{3}$/.test(e.who||'')){h('Zu wem kannst du das sagen?');const u=el('ul','who'),A={j:['passt','fine'],v:['mit Vorsicht','with care'],n:['lieber nicht','better not']};
+    [['Freunde','friends'],['Chef und Kollegen','boss and colleagues'],['Fremde','strangers']].forEach((w,i)=>{const li=el('li'),a=A[e.who[i]];
+      for(const x of [w,a]){const b=el(x===a?'b':'div','',x[0]),n=el('span','en',x[1]);n.lang='en';b.append(n);li.append(b)}u.append(li)});box.append(u)}
+  if(FREQ[e.f]){h('Wie oft hört man das?');p('',FREQ[e.f][0]+'.','de');p('en','In Germany '+FREQ[e.f][1]+'.','en')}
+  if(e.use_de||e.use_en){h('So benutzt du es');p('',e.use_de,'de');p('en',e.use_en,'en')}
+  if(tts){h('Tempo beim Anhören');const g=el('div','seg');for(const[t,k]of [['Normal',false],['Langsam',true]]){const b=el('button','pill',t);b.setAttribute('aria-pressed',slow===k);b.onclick=()=>{slow=k;savePrefs();drawDay()};g.append(b)}box.append(g)}
+  const lines=(t,a)=>{if(!a||!a.length)return;h(t);
+    if(tts){const b=el('button','pill','Alles anhören');b.style.marginBottom='10px';b.onclick=()=>sayAll(a);box.append(b)}
+    const u=el('ul','dlg');
+    for(const l of a){const li=el('li'),t=el('div'),b=el('p','en',l.en);b.lang='en';t.append(el('p','big',l.de),b);li.append(t);
+      if(tts){const k=el('button','say');k.innerHTML=ICON;k.setAttribute('aria-label','Satz anhören');k.onclick=()=>say(l.de);li.append(k)}u.append(li)}
+    box.append(u)};
+  lines('Beispiele',e.ex);lines('Im Gespräch',e.dialog);
+  if(e.words&&e.words.length){h('Passende Wörter');const u=el('ul','voc');
+    for(const w of e.words){const li=el('li'),n=el('span','en',w.en);n.lang='en';li.append(el('b','',w.de),n);u.append(li)}box.append(u)}
+  const before=Object.keys(days).filter(x=>x<d&&days[x].entry===id).sort().pop();
+  if(before){h('Schon einmal gezeigt');p('','Zuletzt am '+nice(before)+'.','de')}
+  if(d===today){h('Kennst du das schon?');
+    if(swapped&&swapped.d===d){const x=el('p','','„'+swapped.text+'“ kommt nicht mehr. '),b=el('button','','Rückgängig');b.style.cssText='font-weight:700;text-decoration:underline;min-height:44px';b.onclick=()=>{b.disabled=true;unswap()};x.append(b);box.append(x)}
+    const b=el('button','pill','Kenn ich schon, anderen zeigen');b.onclick=()=>{b.disabled=true;swap().then(()=>b.disabled=false)};box.append(b)}
+}
+function drawList(){
+  const q=$('q').value.trim().toLowerCase(),f=$('f').value;
+  if(f==='known'){const k=Object.keys(entries||{}).filter(i=>entries[i].known&&(!q||(entries[i].text+' '+entries[i].en).toLowerCase().includes(q)));
+    $('list').replaceChildren(...k.map(i=>{const li=el('li'),b=el('button');b.className='done';const t=el('b');t.append(phrase(entries[i].text));b.append(t,el('span','','Antippen, um den Ausdruck wieder aufzunehmen'));
+      b.onclick=()=>{b.disabled=true;setKnown(i,false).catch(()=>{b.disabled=false})};li.append(b);return li}));
+    $('none').hidden=k.length>0;$('none').textContent='Hier stehen Ausdrücke, die du als bekannt markiert hast.';return}
+  const seen=seenDays(),good=seen.filter(d=>step4(days[d].entry)>3).length;
+  $('count').textContent=seen.length?good+' von '+seen.length+' gelernt. Eine Karte leuchtet auf, wenn du sie viermal richtig wiederholt hast.':'';
+  const r=seen.filter(d=>{const id=days[d].entry,e=entries[id];
+    if(f==='saved'?!saved.has(id):f==='done'?step4(id)<4:f==='todo'?step4(id)>3:f==='derb'?e.tone!=='derb':f&&e.type!==f)return false;
+    return !q||[e.text,e.de,e.en,e.eq,e.literal].join(' ').toLowerCase().includes(q)});
+  $('list').replaceChildren(...r.map(row));$('none').hidden=r.length>0;
+  $('none').textContent=q||f?'Nichts gefunden. Ändere die Suche oder den Filter.':'Hier sammeln sich alle Redewendungen, die du schon gesehen hast.';
+}
+
+/* Quiz. 'due': spaced repetition over phrases already seen. A phrase comes back 1 day after it was shown, then after 3, 7 and 16 days;
+   a wrong answer starts again at 1 day. 'one': about one phrase. 'mix': over all phrases seen. */
+const GAPS=[1,3,7,16];
+const addDays=(d,n)=>{const[y,m,k]=d.split('-').map(Number);return isoLocal(new Date(y,m-1,k+n))};
+function dueList(){if(!entries||!days||!mine||!mineLive)return[];const firstDay={};
+  for(const d of Object.keys(days).filter(d=>d<today).sort())firstDay[days[d].entry]??=d;
+  return Object.keys(firstDay).filter(i=>entries[i]&&!entries[i].known).map(i=>{const m=mineRaw[i]||{};return{i,step:m.step||0,due:(m.step||0)>=GAPS.length?null:m.due||addDays(firstDay[i],1)}})
+    .filter(x=>x.due&&x.due<=today).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:0)}
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function newRound(mode,id){
+  if(!entries||!days){$('quiz').textContent='Das Quiz wird geladen …';return}
+  const due=dueList();mode=mode||(due.length?'due':'mix');
+  const ids=seenDays().map(d=>days[d].entry),all=Object.values(entries).filter(e=>e.text),voc=all.flatMap(e=>e.words||[]);
+  const reply=e=>e.dialog&&e.dialog.length>1?e.dialog[e.dialog.length-1].de:null;
+  const opts=(right,pool)=>mix([right,...mix([...new Set(pool)].filter(x=>x&&x!==right)).slice(0,3)]);
+  const others=i=>all.filter(x=>!x.g||x.g!==entries[i].g);
+  const mean=i=>({id:i,ask:'Was bedeutet das?',q:entries[i].text,a:entries[i].de,o:opts(entries[i].de,others(i).map(x=>x.de))});
+  const which=i=>({id:i,ask:'Welcher Ausdruck passt?',q:entries[i].en,a:entries[i].text,o:opts(entries[i].text,others(i).map(x=>x.text))});
+  /* someone says something, the natural reply is one of the four */
+  const talkQ=i=>{const e=entries[i],a=reply(e);return a?{id:i,ask:'Jemand sagt zu dir:',q:'„'+e.dialog[0].de+'“',then:'Was antwortest du?',a,o:opts(a,others(i).map(reply)),long:true}:which(i)};
+  const situ=i=>{const e=entries[i];return e.sit?{id:i,ask:'Was sagst du in dieser Situation?',q:e.sit,a:e.text,o:opts(e.text,others(i).filter(x=>x.sit).map(x=>x.text)),long:true}:talkQ(i)};
+  const word=x=>({ask:'Was heißt das auf Englisch?',q:x.de,a:x.en,o:opts(x.en,voc.map(v=>v.en))});
+  let qs;
+  if(mode==='one'&&entries[id])qs=[mean(id),situ(id),talkQ(id),which(id),...mix((entries[id].words||[]).map(word)).slice(0,2)];
+  else if(mode==='due')qs=due.slice(0,10).map(x=>({...[situ,talkQ,mean,talkQ][x.step%4](x.i),due:true}));
+  else{mode='mix';const order=mix(ids).sort((a,b)=>(miss[b]||0)-(miss[a]||0)).slice(0,5),m=order.map((i,k)=>[situ,talkQ,mean][k%3](i));
+    qs=mix([...m,...mix(ids.flatMap(i=>entries[i].words||[])).slice(0,8-m.length).map(word)])}
+  round={qs,i:0,ok:0,mode,only:mode==='one'?id:null};drawQuiz();
+}
+/* one write per answer: the step of the repetition and the count of mistakes */
+function learn(x,good){
+  if(!x.id||!mine||!mineLive)return;const m=mineRaw[x.id]||{},n={...m,miss:good?Math.max(0,(m.miss||0)-1):(m.miss||0)+1};
+  if(x.due){n.step=good?(m.step||0)+1:0;if(n.step>=GAPS.length)delete n.due;else n.due=addDays(today,GAPS[n.step])}
+  if(JSON.stringify(n)!==JSON.stringify(m)){mineRaw[x.id]=n;mine.doc(x.id).set(n).catch(()=>msg('Dein Ergebnis wurde nicht gespeichert.'))}
+}
+function drawQuiz(){
+  const b=$('quiz'),R=round,x=R.qs[R.i];b.textContent='';
+  const add=(t,f)=>{const g=el('button','go',t);g.onclick=f;b.append(g);return g};
+  if(!R.qs.length){b.append(el('p','','Sobald du die erste Redewendung gesehen hast, geht das Quiz los.'));round=null;return}
+  const bar=el('div','bar'),fill=el('i');fill.style.width=100*R.i/R.qs.length+'%';bar.append(fill);b.append(bar);
+  if(!x){const left=dueList().length;b.append(el('p','en','Geschafft'),el('h2','',R.ok+' von '+R.qs.length+' richtig'),
+      el('p','',R.mode==='due'?'Richtige Antworten kommen später wieder, falsche schon morgen.':left?'Zum Wiederholen sind noch '+left+' offen.':'Für heute ist nichts mehr zu wiederholen.'));
+    if(left)add('Wiederholen ('+left+')',()=>{newRound('due');scrollTo(0,0)});add('Gemischtes Quiz',()=>{newRound('mix');scrollTo(0,0)});add('Zurück zu heute',()=>{round=null;go('today')});return}
+  const head={due:'Wiederholen',one:'Zu „'+(R.only?entries[R.only].text:'')+'“',mix:'Gemischt'}[R.mode];
+  b.append(el('p','en',head+' · '+(R.i+1)+' von '+R.qs.length),el('p','big',x.ask),el(x.long?'h3':'h2','',x.q));if(x.then)b.append(el('p','big',x.then));b.lastChild.style.marginBottom='16px';
+  const o=el('div','opt');b.append(o);
+  for(const t of x.o){const k=el('button','',t);o.append(k);k.onclick=()=>{
+    const good=t===x.a;if(good)R.ok++;
+    for(const y of o.children){y.disabled=true;if(y.textContent===x.a)y.className='yes'}
+    if(!good)k.className='no';
+    const st=el('p','big',good?'Richtig!':'Leider falsch. Richtig ist: '+x.a);st.setAttribute('role','status');b.append(st);
+    if(x.id&&!good){const n=el('p','en',entries[x.id].text+': '+entries[x.id].en);b.append(n)}
+    learn(x,good);
+    add(R.i+1<R.qs.length?'Weiter':'Ergebnis',()=>{R.i++;drawQuiz();scrollTo(0,0)}).focus()}}
+}
+async function ensure(){
+  if(!entLive||!dayLive)return;
+  if(days[today]){msg('');if(!kept[today]&&db)db.doc('days/'+today).set(days[today]);return}
+  if(writing)return;
+  const id=pick(today,entries);
+  if(!id){msg('Für heute ist noch nichts da. Schau später noch einmal vorbei.');return}
+  writing=true;const d=today;
+  try{await db.doc('days/'+d).set({entry:id,by:'app'})}
+  catch(e){days={...days,[d]:{entry:id}};draw();msg('')}
+  writing=false;
+}
+/* "Kenn ich schon": mark the entry known and put another one on today. */
+const setKnown=(i,known)=>own[i]?db.doc('entries/'+i).update({known}):db.doc('entries/'+i).set({known});
+async function swap(){
+  const v=days&&days[today],id=v&&v.entry;if(!id||!entries[id]||!entLive||!dayLive)return;
+  const next=pick(today,{...entries,[id]:{...entries[id],known:true}});
+  if(!next){msg('Gerade ist kein anderer Ausdruck frei. Morgen kommt ein neuer.');return}
+  const d=today;
+  try{await db.doc('days/'+d).set({entry:next,by:'app',was:[...(v.was||[]),id]});await setKnown(id,true);
+    swapped={d,id,text:entries[id].text,day:v};round=null;msg('');draw()}
+  catch(e){msg('Das hat nicht geklappt. Versuch es gleich noch einmal.')}
+}
+async function unswap(){
+  const s=swapped;if(!s)return;
+  try{await setKnown(s.id,false);await db.doc('days/'+s.d).set(JSON.parse(JSON.stringify(s.day)));swapped=null;round=null;draw()}
+  catch(e){msg('Das hat nicht geklappt. Versuch es gleich noch einmal.')}
+}
+/* Without the online database the app goes on with stock.json and keeps the days and marks on this phone. */
+function localDb(){
+  let all={};try{all=JSON.parse(localStorage.getItem('rdt-local')||'{}')}catch(e){}
+  const subs={},split=p=>{const i=p.lastIndexOf('/');return[p.slice(0,i),p.slice(i+1)]};
+  const tell=c=>(subs[c]||[]).forEach(f=>f({docs:Object.entries(all[c]||{}).map(([id,d])=>({id,data:()=>d})),metadata:{fromCache:false}}));
+  const put=(c,i,d)=>{all[c]={...all[c],[i]:d};try{localStorage.setItem('rdt-local',JSON.stringify(all))}catch(e){}tell(c)};
+  const doc=p=>{const[c,i]=split(p);return{set:async d=>put(c,i,d),update:async d=>put(c,i,{...(all[c]||{})[i],...d})}};
+  return{local:true,doc,collection:c=>({doc:i=>doc(c+'/'+i),onSnapshot:f=>{(subs[c]=subs[c]||[]).push(f);setTimeout(()=>tell(c),0)}})};
+}
+const light=()=>{const h=new Date().getHours();document.documentElement.dataset.time=h<5||h>=18?'evening':h<11?'morning':'day'};light();
+function wake(){light();const t=isoLocal();if(t!==today){today=t;open=null;round=null;pageKey='';draw();ensure()}}
+/* #quiz opens the quiz about today's phrase; the evening reminder links there. */
+let wantQuiz=location.hash==='#quiz';
+function route(){if(wantQuiz&&entries&&days&&days[today]&&entries[days[today].entry]){wantQuiz=false;tab='quiz';newRound('one',days[today].entry);draw();scrollTo(0,0)}}
+addEventListener('hashchange',()=>{wantQuiz=location.hash==='#quiz';route()});
+$('n-today').onclick=()=>go('today');
+$('n-quiz').onclick=()=>{if(round&&round.i>=round.qs.length)round=null;go('quiz')};
+$('n-coll').onclick=()=>go('coll');
+$('back').onclick=()=>{go(from);from='today'};
+$('d-quiz').onclick=()=>{const s=shown();if(s){newRound('one',s.v.entry);go('quiz')}};
+$('older').innerHTML=LEFT;$('newer').innerHTML=RIGHT;$('older').onclick=()=>step(-1);$('newer').onclick=()=>step(1);
+{let t;$('pager').onscroll=()=>{clearTimeout(t);t=setTimeout(()=>{const p=$('pager'),m=p.scrollLeft+p.clientWidth/2;let best=null,w=1e9;for(const c of p.children){const k=Math.abs(c.offsetLeft-p.offsetLeft+c.offsetWidth/2-m);if(k<w){w=k;best=c}}if(best)where(best.dataset.d)},80)}}
+$('pager').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}};
+$('q').oninput=$('f').onchange=drawList;
+$('hear').onclick=()=>{const s=shown();if(s&&tts)say(s.e.text)};
+$('save').onclick=()=>{const s=shown();if(s)saveIt(s.v.entry)};
+document.addEventListener('visibilitychange',()=>document.hidden||wake());setInterval(wake,60000);
+draw();
+
+(async()=>{
+  const use=n=>window.claude&&claude.use?claude.use(n).catch(()=>null):Promise.resolve(null);
+  use('tts').then(t=>{tts=t;draw()});
+  const late=setTimeout(()=>msg('Keine Verbindung zur Sammlung. Prüfe dein Internet, die App versucht es weiter.'),10000);
+  const file=fetch('stock.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{stock=j;return true}).catch(()=>false);
+  db=await Promise.race([use('db'),new Promise(r=>setTimeout(()=>r(null),20000))]);const got=await file;
+  if(!db){if(!got){clearTimeout(late);msg('Die Sammlung ist hier nicht erreichbar. Öffne die App beim ersten Mal mit Internet.');return}db=localDb()}
+  const dead=()=>{clearTimeout(late);msg('Die Verbindung ist abgebrochen. Öffne die App noch einmal.')};
+  const map=s=>Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));
+  const step=()=>{if(entLive&&dayLive)clearTimeout(late);if(entries&&days&&days[today])msg('');route();draw();ensure()};
+  db.collection('entries').onSnapshot(s=>{own=map(s);merge();entLive=!s.metadata.fromCache;step()},dead);
+  db.collection('days').onSnapshot(s=>{days={...stock.days,...(kept=map(s))};dayLive=!s.metadata.fromCache;step()},dead);
+  const user=db.local?null:await use('user'),id=db.local?'ich':user&&await user.id();
+  if(id){mine=db.collection('data/users/'+id);mine.onSnapshot(s=>{const m=map(s);
+    if(m.prefs&&m.prefs.color&&document.activeElement!==$('own'))paint(m.prefs.color);if(m.prefs)slow=!!m.prefs.slow;delete m.prefs;mineRaw=m;mineLive=!s.metadata.fromCache;
+    saved=new Set(Object.keys(m).filter(k=>m[k].saved));miss=Object.fromEntries(Object.entries(m).map(([k,v])=>[k,v.miss||0]));draw()},()=>{mine=null;draw()})}
+})();
+}
+</script></body></html>

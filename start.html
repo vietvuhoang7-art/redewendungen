@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Cài app và widget</title><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:"Schibsted Grotesk";src:url(schibsted.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0 auto;max-width:620px;padding:28px 20px calc(40px + env(safe-area-inset-bottom));font:18px/1.55 -apple-system,system-ui,sans-serif;background:light-dark(#e6ebf0,#0d0f13);color:light-dark(#111112,#f4f4f2)}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:0 0 10px}h2{font-size:23px;line-height:1.2;margin:38px 0 8px}
+ol{padding-left:26px;margin:0}li{margin:0 0 10px;padding-left:4px}p{margin:0 0 12px}a{color:inherit;font-weight:700;text-underline-offset:3px}
+button{font:inherit;font-weight:700;min-height:54px;padding:0 24px;border:0;border-radius:27px;background:#ff5a36;color:#111112;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+textarea{width:100%;height:150px;margin-top:12px;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid light-dark(#0003,#fff4);border-radius:14px;padding:12px;background:light-dark(#fff,#1b1b20);color:inherit}
+</style></head><body>
+<h1>Cài app và widget</h1>
+<p>Mở trang này bằng Safari trên iPhone và làm theo thứ tự.</p>
+<h2>1. Đưa app ra màn hình chính</h2>
+<ol><li>Mở <a href="./">trang app</a> trong Safari.</li>
+<li>Bấm nút Chia sẻ (hình vuông có mũi tên lên). Nếu không thấy, bấm nút ba chấm trước.</li>
+<li>Chọn „Thêm vào Màn hình chính“ (Add to Home Screen). Nếu có mục „Mở dưới dạng ứng dụng web“ (Open as Web App) thì để bật.</li>
+<li>Từ giờ luôn mở app bằng biểu tượng mới, đừng học trong Safari, vì tiến độ ở hai nơi lưu riêng.</li></ol>
+<h2>2. Cài widget và thông báo</h2>
+<ol><li>Tải <a href="https://apps.apple.com/app/id1405459188">Scriptable</a> trên App Store (miễn phí).</li>
+<li>Bấm nút dưới đây để chép đoạn mã.</li></ol>
+<p><button id="copy" disabled>Chép mã widget</button> <span id="say" role="status"></span></p>
+<textarea id="code" readonly aria-label="Mã widget" hidden></textarea>
+<ol start="3"><li>Mở Scriptable, bấm dấu + ở góc trên, dán mã vào. Bấm vào tên ở trên cùng và đặt là <b>Redewendung</b>.</li>
+<li>Bấm nút chạy (hình tam giác). Khi iPhone hỏi về thông báo, chọn Cho phép. Câu của hôm nay hiện ra là đã xong.</li></ol>
+<h2>3. Đặt widget lên màn hình khóa</h2>
+<ol><li>Khóa máy, bật sáng màn hình, nhấn giữ vào màn hình khóa rồi chọn Tùy chỉnh (Customize), chọn Màn hình khóa.</li>
+<li>Bấm vào ô widget dưới đồng hồ, tìm Scriptable, chọn loại hình chữ nhật.</li>
+<li>Bấm vào widget vừa thêm, ở mục Script chọn <b>Redewendung</b>.</li></ol>
+<h2>Nên biết</h2>
+<p>Thông báo tới lúc 9:00 (câu mới) và 21:00 (quiz). Mỗi lần chạy, mã đặt sẵn cho bốn tuần. Muốn đổi giờ thì sửa hai số 9 và 21 ở đầu đoạn mã rồi chạy lại.</p>
+<p>Chạm vào widget hoặc thông báo sẽ mở câu hôm đó trong Scriptable. Muốn làm quiz và lưu tiến độ thì mở app từ màn hình chính.</p>
+<script>
+fetch('widget.js').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+  const code=t.replace('@BASE@',new URL('./',location.href).href.split(/[?#]/)[0]),b=document.getElementById('copy'),a=document.getElementById('code'),s=document.getElementById('say');
+  a.value=code;b.disabled=false;
+  b.onclick=async()=>{try{await navigator.clipboard.writeText(code);s.textContent='Đã chép.'}catch(e){a.hidden=false;a.focus();a.select();s.textContent='Hãy chọn hết và chép đoạn mã bên dưới.'}}
+}).catch(()=>{document.getElementById('say').textContent='Chưa tải được mã. Kiểm tra mạng rồi mở lại trang.'});
+</script></body></html>
