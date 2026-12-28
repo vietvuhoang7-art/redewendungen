@@ -319,7 +319,7 @@ function toggleEnglish(){
 function enButton(){const b=el('button','pill enb','EN');b.setAttribute('aria-label','Englisch anzeigen');b.setAttribute('aria-pressed',english);b.onclick=ev=>{ev.stopPropagation();toggleEnglish()};return b}
 const talk=async(what,o)=>{try{await tts.speak(what,{language:'de',rate:slow?.7:1,...o})}catch(e){if(e&&e.code==='not_granted'){tts=null;draw()}}};
 const say=t=>talk(t);
-const sayAll=a=>talk(a.map((l,i)=>({text:l.de,voice:i%2?'airy':'buttery',language:'de',rate:slow?.7:1})));
+
 /* the keyword of a phrase: its longest noun, else its longest word */
 function phrase(t){const h=document.createDocumentFragment(),w=t.split(/([^\p{L}-]+)/u);let best=-1,top=-1;
   w.forEach((x,i)=>{if(i%2||!x)return;const n=x.length+(i&&/^\p{Lu}/u.test(x)||/^\p{Lu}/u.test(x)&&w.length<3?100:0);if(n>=top){top=n;best=i}});
@@ -416,7 +416,7 @@ function drawDay(){
     const u=el('ul','dlg');
     for(const l of a){const li=el('li'),t=el('div'),b=el('p','en',l.en);b.lang='en';t.append(el('p','big',l.de),b);li.append(t);
       if(tts){const k=el('button','say');k.innerHTML=ICON;k.setAttribute('aria-label','Satz anhören');k.onclick=()=>say(l.de);li.append(k)}u.append(li)}
-    box.append(u);if(tts){const b=el('button','pill','Alles anhören');b.onclick=()=>sayAll(a);box.append(b)}};
+    box.append(u)};
   lines('Beispiele',e.ex);
   if(v.news&&(v.news.de||v.news.en)){h('Warum gerade jetzt');p('',v.news.de,'de');p('en',v.news.en,'en');
     if(/^https:\/\//.test(v.news.url||'')){const x=el('p'),a=el('a','',v.news.source||'Zur Quelle');a.href=v.news.url;a.target='_blank';a.rel='noopener';x.append(a);box.append(x)}}
