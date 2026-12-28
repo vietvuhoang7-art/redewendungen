@@ -34,7 +34,7 @@ main{max-width:680px;margin:auto;padding:14px 14px 0;display:block}
 .hero{border-radius:32px;padding:14px 18px 20px;min-height:min(50vh,430px);display:flex;flex-direction:column;gap:14px}
 .top{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:500}
 .top span{flex:1}
-.hero.open{min-height:300px}
+.hero.open{min-height:0}.hero.open h2{margin-top:6px}
 #meta{font-size:15px;color:var(--mut);font-weight:400;text-align:right}
 .pill{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--edge);background:var(--hi);font-weight:700}
 .pill[aria-pressed=true]{background:var(--ink);color:light-dark(#fff,#111);border-color:transparent}
@@ -44,13 +44,11 @@ main{max-width:680px;margin:auto;padding:14px 14px 0;display:block}
 .hero h2 em,.cards em{font-style:normal}
 .hero h2 em,.done em{color:var(--key)}
 .face{display:flex;flex-direction:column;gap:14px;flex:1}
-.pager .hero{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hero{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sr:not(:focus-visible){position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
 .front h2{margin:0;flex:1;display:flex;flex-direction:column;justify-content:center}
-.back h2{font-size:30px;line-height:1.02;margin:6px 0 2px}
 .flip-a{animation:fa .16s ease-in forwards}.flip-b{animation:fb .22s ease-out}
 @keyframes fa{to{transform:perspective(1100px) rotateY(88deg)}}@keyframes fb{from{transform:perspective(1100px) rotateY(-88deg)}}
-.hero .sub{font-size:19px;line-height:1.35;font-weight:500;max-width:30em}
 .acts .pill:disabled{opacity:.5}
 #undo{font-size:16px}#undo button{font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px}
 .who li{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.who b{font-weight:700}.who span{display:block;font-weight:400}
@@ -61,8 +59,6 @@ main{max-width:680px;margin:auto;padding:14px 14px 0;display:block}
 .pager .hero{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;min-height:min(70vh,620px);font-size:16px}
 .pager .top{font-size:15px;color:var(--mut);font-weight:400}.pager .top .pill{font-size:15px;color:var(--ink)}
 .hint{color:var(--mut);margin-bottom:-12px}
-.hero blockquote{margin:2px 0 4px;padding:14px 0 0;border-top:1px solid var(--line)}
-.hero blockquote p+p{font-size:16px;color:var(--mut)}
 .icon{width:44px;height:44px;border-radius:50%;padding:10px;border:1px solid var(--edge);background:var(--hi)}.icon svg{width:22px;height:22px;display:block}
 .icon[aria-pressed=true]{background:var(--ink);color:light-dark(#fff,#111)}
 .turn{display:flex;justify-content:space-between;align-items:center;margin-top:-18px;gap:10px}
@@ -108,7 +104,6 @@ input[type=search],select{min-height:48px;font-size:16px;padding:0 14px;border:0
 /* English is hidden until the EN button shows it (data-en on the root element) */
 :root:not([data-en]) main [lang=en],:root[data-en] .nur-de{display:none!important}
 .enb{flex:none}.enb:not([aria-pressed=true]){color:var(--mut)}
-.pager .top .enb[aria-pressed=true]{color:light-dark(#fff,#111)}.pager .top .enb:not([aria-pressed=true]){color:var(--mut)}
 /* on the long page the button sits next to the menu, always in reach */
 #detail>.enb{position:fixed;z-index:2;right:14px;bottom:max(14px,env(safe-area-inset-bottom));width:62px;height:62px;padding:0;text-align:center;border-radius:50%;-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:0 10px 30px light-dark(#0000001a,#00000059)}
 #detail>.enb:not([aria-pressed=true]){background:linear-gradient(160deg,var(--hi),transparent 45%),var(--glass);color:var(--ink)}
@@ -152,16 +147,13 @@ kbd{font:600 12px/20px "Schibsted Grotesk",sans-serif;min-width:22px;padding:0 6
 #side h3{margin:0 0 6px}
 #side .list b{font-size:18px}
 #side .list button:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-#side .voc li{padding:9px 0;font-size:16px}
 #side .go{margin:10px 0 0}
 #home{min-width:0}.pager{gap:40px}
 .pager .hero{min-height:min(calc(100vh - 128px),760px);padding:24px 32px 30px;border-radius:36px;font-size:18px}
-.back h2{font-size:clamp(40px,4.4vw,60px)}
-.pager .hero .sub{font-size:25px}.pager .hero .en{font-size:19px}.pager .hero blockquote{padding-top:22px;margin-top:10px}.pager .hero blockquote .big{font-size:22px}.pager .hero blockquote p+p{font-size:18px}
 #detail{grid-column:1/-1}#detail .top .enb{display:block}#detail>.enb{display:none}
 #detail:not([hidden]){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
 #detail .hero{position:sticky;top:24px;min-height:min(calc(100vh - 56px),640px);padding:24px 30px 30px}
-#detail .hero h2{font-size:clamp(48px,6vw,92px)}
+#detail .hero h2{margin-top:auto;font-size:clamp(48px,6vw,92px)}
 #info{margin-top:0!important;padding:28px 34px 34px}
 main>#quiz{max-width:860px;padding:32px 40px 40px;min-height:min(calc(100vh - 56px),600px)}
 #quiz .opt{grid-template-columns:1fr 1fr;counter-reset:o}
@@ -184,7 +176,7 @@ main>#quiz{max-width:860px;padding:32px 40px 40px;min-height:min(calc(100vh - 56
   <div class="turn"><button class="icon" id="older" aria-label="Einen Tag zurück"></button><p id="where"></p><button class="icon" id="newer" aria-label="Einen Tag vor"></button></div>
  </div>
  <div id="detail" hidden>
-  <div class="hero open"><div class="top"><button class="pill" id="back">Zurück</button><span id="meta"></span></div>
+  <div class="hero open" id="sheet"><div class="top"><button class="pill" id="back">Zurück</button><span id="meta"></span></div>
    <h2 id="phrase"></h2>
    <div class="acts"><button class="pill full" id="d-quiz">Quiz dazu</button><button class="pill" id="hear" hidden>Anhören</button><button class="pill" id="save" aria-pressed="false" hidden>Merken</button></div></div>
   <div class="card" id="info" style="margin-top:12px"></div>
@@ -337,7 +329,7 @@ const step4=i=>entries[i]&&entries[i].known?4:Math.min(4,(mineRaw[i]||{}).step||
 const msg=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
 const shown=()=>{const d=open||today,v=days&&days[d];return v&&entries&&entries[v.entry]?{d,v,e:entries[v.entry]}:null};
 const seenDays=()=>{const s=new Set();return Object.keys(days||{}).filter(d=>d<=today).sort().reverse().filter(d=>{const i=days[d].entry;if(!entries||!entries[i]||s.has(i))return false;s.add(i);return true})};
-const go=(t,d=null)=>{tab=t;open=d;draw();scrollTo(0,0)};
+const go=(t,d=null)=>{tab=t;open=d;draw();scrollTo(0,0);if(t==='today'&&!d&&$('pager').dataset.at){fitAll();jump($('pager').dataset.at,true)}};
 
 function draw(){
   $('day').hidden=tab!=='today'||!shown();$('coll').hidden=tab!=='coll';$('quiz').hidden=tab!=='quiz';$('settings').hidden=tab!=='settings';
@@ -359,35 +351,33 @@ function row(d){const id=days[d].entry,e=entries[id],n=step4(id),li=el('li'),b=e
   b.onclick=()=>{from=tab;go('today',d)};li.append(b);return li}
 const PAGES=8;let pageKey='';
 function saveIt(id){return mine.doc(id).set({...mineRaw[id],saved:!saved.has(id)}).catch(()=>msg('Merken hat nicht geklappt. Versuch es gleich noch einmal.'))}
-const turned=new Set();   /* days whose card shows its back */
 function page(d){
-  const id=days[d].entry,e=entries[id],c=el('article','hero'),x=(e.ex||e.dialog||[])[0];c.dataset.d=d;
+  const e=entries[days[d].entry],c=el('article','hero');c.dataset.d=d;
   const top=()=>{const t=el('div','top');t.append(el('span','',nice(d,{weekday:'long',day:'numeric',month:'long'})));return t};
   const add=(box,cls,label,html,f)=>{const b=el('button',cls,html?null:label);if(html){b.innerHTML=html;b.setAttribute('aria-label',label)}b.onclick=ev=>{ev.stopPropagation();f()};box.append(b);return b};
   const front=()=>{const f=el('div','face front'),t=top(),h=el('h2'),w=el('span'),a=el('div','acts');
     add(t,'icon','Einstellungen',GEAR,showSettings);
     w.append(phrase(e.text));h.append(w);
-    add(a,'pill full','Karte umdrehen',null,()=>flip());if(tts)add(a,'icon','Ausdruck anhören',ICON,()=>say(e.text));
+    add(a,'pill full','Karte umdrehen',null,()=>openCard(d,c));if(tts)add(a,'icon','Ausdruck anhören',ICON,()=>say(e.text));
     f.append(t,h);if(FREQ[e.f])f.append(el('p','hint',FREQ[e.f][0]));f.append(el('p','','Weißt du, was das heißt? Rate zuerst.'),a);return f};
-  const back=()=>{const f=el('div','face back'),t=top(),h=el('h2'),en=el('p','en',e.en),a=el('div','acts');h.append(phrase(e.text));en.lang='en';
-    t.append(enButton());add(t,'pill sr','Zurückdrehen',null,()=>flip());   /* for keyboard and screen reader */
-    f.append(t,h,el('p','sub',e.de),en);
-    if(x){const q=el('blockquote'),n=el('p','',x.en);n.lang='en';q.append(el('p','big',x.de),n);f.append(q)}
-    a.style.marginTop='auto';
-    add(a,'pill full','Mehr dazu',null,()=>{from='today';go('today',d)});
-    add(a,'pill','Quiz',null,()=>{newRound('one',id);go('quiz')});
-    if(tts)add(a,'icon','Ausdruck und Beispiel anhören',ICON,()=>sayAll([{de:e.text},...(x?[x]:[])]));
-    if(mine)add(a,'icon','Merken',MARK,()=>saveIt(id)).setAttribute('aria-pressed',saved.has(id));
-    f.append(a);return f};
-  /* a tap anywhere on the card turns it, except on its buttons or while text is being selected */
-  c.onclick=ev=>{if(ev.target.closest('button,a'))return;const s=getSelection();if(!s.isCollapsed&&c.contains(s.anchorNode))return;flip()};
-  const show=()=>{c.replaceChildren(turned.has(d)?back():front());fit(c)};
-  let busy=false;
-  const flip=()=>{if(busy)return;busy=true;turned.has(d)?turned.delete(d):turned.add(d);
-    const end=()=>{show();c.className='hero flip-b';busy=false;c.querySelector('.acts button').focus({preventScroll:true,focusVisible:false});setTimeout(()=>c.classList.remove('flip-b'),240)};
-    if(matchMedia('(prefers-reduced-motion:reduce)').matches){end();c.className='hero'}else{c.classList.add('flip-a');setTimeout(end,160)}};
-  show();return c;
+  c.append(front());c.onclick=ev=>{if(plainTap(ev,c))openCard(d,c)};
+  return c;
 }
+/* The card has two sides: the phrase, and the page with everything about it. A tap anywhere on the card turns it, except on its
+   buttons or while text is being selected. */
+const plainTap=(ev,c)=>{const s=getSelection();return !ev.target.closest('button,a')&&(s.isCollapsed||!c.contains(s.anchorNode))};
+let turning=false;
+function turn(out,then,into){
+  if(turning)return;turning=true;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const end=()=>{out.classList.remove('flip-a');turning=false;then();const n=into();if(n&&!calm){n.classList.add('flip-b');setTimeout(()=>n.classList.remove('flip-b'),240)}};
+  if(calm)end();else{out.classList.add('flip-a');setTimeout(end,160)}
+}
+const quietFocus=b=>b&&b.focus({preventScroll:true,focusVisible:false});
+const cardOf=d=>[...$('pager').children].find(c=>c.dataset.d===d);
+function openCard(d,c){turn(c,()=>{from='today';go('today',d);quietFocus($('back'))},()=>$('sheet'))}
+/* back to the front of the same day; a day too old for the start screen goes back to the collection */
+function closeCard(){const d=open,here=recentDays().includes(d);
+  turn($('sheet'),()=>{if(here){go('today');jump(d,true);quietFocus(cardOf(d).querySelector('.acts button'))}else go(from);from='today'},()=>here&&cardOf(d))}
 /* the phrase on the front is as large as its longest word and half of the screen allow */
 function fit(c){const h=c.querySelector('.front h2');if(!h||!h.clientWidth)return;const w=h.firstChild,max=Math.min(innerHeight*.46,430);let k=Math.min(DESK.matches?168:112,Math.round(innerWidth*.29));
   w.style.overflowWrap='normal';
@@ -413,6 +403,7 @@ function drawDay(){
   const s=shown();if(!s)return;const{d,v,e}=s,id=v.entry;
   $('home').hidden=!!open;$('detail').hidden=!open;
   if(!open){drawHome();return}
+  $('back').classList.toggle('sr',from==='today');   /* a tap on the card does the same */
   $('meta').textContent=nice(d,{day:'numeric',month:'long'})+' · '+(e.type||'Redewendung')+(e.tone==='derb'?' · derb':'');
   $('phrase').replaceChildren(phrase(e.text));$('hear').hidden=!tts;$('save').hidden=!mine;
   $('save').setAttribute('aria-pressed',saved.has(id));$('save').textContent=saved.has(id)?'Gemerkt':'Merken';
@@ -421,6 +412,12 @@ function drawDay(){
   h('Bedeutung');p('big',e.de,'de');p('en',e.en,'en');
   if(e.literal)p('en','Literally: '+e.literal,'en');
   if(e.eq)p('en','In English you might say: '+e.eq,'en');
+  const lines=(t,a)=>{if(!a||!a.length)return;h(t);
+    const u=el('ul','dlg');
+    for(const l of a){const li=el('li'),t=el('div'),b=el('p','en',l.en);b.lang='en';t.append(el('p','big',l.de),b);li.append(t);
+      if(tts){const k=el('button','say');k.innerHTML=ICON;k.setAttribute('aria-label','Satz anhören');k.onclick=()=>say(l.de);li.append(k)}u.append(li)}
+    box.append(u);if(tts){const b=el('button','pill','Alles anhören');b.onclick=()=>sayAll(a);box.append(b)}};
+  lines('Beispiele',e.ex);
   if(v.news&&(v.news.de||v.news.en)){h('Warum gerade jetzt');p('',v.news.de,'de');p('en',v.news.en,'en');
     if(/^https:\/\//.test(v.news.url||'')){const x=el('p'),a=el('a','',v.news.source||'Zur Quelle');a.href=v.news.url;a.target='_blank';a.rel='noopener';x.append(a);box.append(x)}}
   h('Wann sagt man das?');p('',e.when_de,'de');p('en',e.when_en,'en');
@@ -430,13 +427,7 @@ function drawDay(){
   if(FREQ[e.f]){h('Wie oft hört man das?');p('',FREQ[e.f][0]+'.','de');p('en','In Germany '+FREQ[e.f][1]+'.','en')}
   if(e.use_de||e.use_en){h('So benutzt du es');p('',e.use_de,'de');p('en',e.use_en,'en')}
   if(tts){h('Tempo beim Anhören');const g=el('div','seg');tempo(g);box.append(g)}
-  const lines=(t,a)=>{if(!a||!a.length)return;h(t);
-    if(tts){const b=el('button','pill','Alles anhören');b.style.marginBottom='10px';b.onclick=()=>sayAll(a);box.append(b)}
-    const u=el('ul','dlg');
-    for(const l of a){const li=el('li'),t=el('div'),b=el('p','en',l.en);b.lang='en';t.append(el('p','big',l.de),b);li.append(t);
-      if(tts){const k=el('button','say');k.innerHTML=ICON;k.setAttribute('aria-label','Satz anhören');k.onclick=()=>say(l.de);li.append(k)}u.append(li)}
-    box.append(u)};
-  lines('Beispiele',e.ex);lines('Im Gespräch',e.dialog);
+  lines('Im Gespräch',e.dialog);
   if(e.words&&e.words.length){h('Passende Wörter');const u=el('ul','voc');
     for(const w of e.words){const li=el('li'),n=el('span','en',w.en);n.lang='en';li.append(el('b','',w.de),n);u.append(li)}box.append(u)}
   const before=Object.keys(days).filter(x=>x<d&&days[x].entry===id).sort().pop();
@@ -561,10 +552,10 @@ $('n-today').onclick=()=>go('today');
 $('n-quiz').onclick=()=>{if(round&&round.i>=round.qs.length)round=null;go('quiz')};
 $('n-coll').onclick=()=>go('coll');
 $('set-done').onclick=hideSettings;$('detail').append(enButton());
-$('back').onclick=()=>{go(from);from='today'};
+$('back').onclick=()=>{if(from==='today')closeCard();else{go(from);from='today'}};$('sheet').onclick=ev=>{if(plainTap(ev,$('sheet')))closeCard()};
 $('d-quiz').onclick=()=>{const s=shown();if(s){newRound('one',s.v.entry);go('quiz')}};
 $('older').innerHTML=LEFT;$('newer').innerHTML=RIGHT;$('older').onclick=()=>step(-1);$('newer').onclick=()=>step(1);
-{let t;$('pager').onscroll=()=>{clearTimeout(t);t=setTimeout(()=>{const p=$('pager'),m=p.scrollLeft+p.clientWidth/2;let best=null,w=1e9;for(const c of p.children){const k=Math.abs(c.offsetLeft-p.offsetLeft+c.offsetWidth/2-m);if(k<w){w=k;best=c}}if(best)where(best.dataset.d)},80)}}
+{let t;$('pager').onscroll=()=>{clearTimeout(t);t=setTimeout(()=>{const p=$('pager');if(!p.clientWidth)return;const m=p.scrollLeft+p.clientWidth/2;let best=null,w=1e9;for(const c of p.children){const k=Math.abs(c.offsetLeft-p.offsetLeft+c.offsetWidth/2-m);if(k<w){w=k;best=c}}if(best)where(best.dataset.d)},80)}}
 $('pager').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}};
 $('q').oninput=$('f').onchange=drawList;
 $('hear').onclick=()=>{const s=shown();if(s&&tts)say(s.e.text)};
@@ -583,35 +574,31 @@ const drawBase=draw;draw=function(){drawBase();
   n.setAttribute('aria-current','page');msg('')};
 }
 /* Computer layout: a side column next to the card, and the keyboard. Runs inside the block of the original script and uses its
-   functions (draw, go, step, dueList, newRound, phrase, nice) and state (tab, open, days, entries, turned, today). */
+   functions (draw, go, step, dueList, newRound, openCard, closeCard, nice) and state (tab, open, days, entries, today). */
 const DESK=matchMedia('(min-width:900px) and (hover:hover)');
 {
 const side=el('aside');side.id='side';side.setAttribute('aria-label','Überblick');
-const again=el('div','card box'),words=el('div','card box'),past=el('div','card box');
-side.append(again,words,past);$('day').append(side);
+const again=el('div','card box'),past=el('div','card box');
+side.append(again,past);$('day').append(side);
 const keys=el('p','keys');keys.setAttribute('aria-label','Tasten');
-for(const[k,t]of [['Leertaste','Karte umdrehen'],['← →','Tage wechseln'],['Enter','Mehr dazu'],['1–4','Antwort wählen'],['A','Anhören'],['T','Englisch zeigen'],['H Q S E','Bereich wechseln'],['Esc','Zurück']])keys.append(el('kbd','',k),el('span','',t));
+for(const[k,t]of [['Leertaste','Karte umdrehen'],['← →','Tage wechseln'],['1–4','Antwort wählen'],['A','Anhören'],['T','Englisch zeigen'],['H Q S E','Bereich wechseln'],['Esc','Zurück']])keys.append(el('kbd','',k),el('span','',t));
 document.querySelector('nav').append(keys);
 document.querySelector('#detail .top').insertBefore(enButton(),$('meta'));
 let last='';
 const paintSide=()=>{
   side.hidden=!!open;if(!DESK.matches||open||tab!=='today'||!entries||!days)return;
-  const d=$('pager').dataset.at||today,e=days[d]&&entries[days[d].entry],due=dueList().length;
+  const due=dueList().length;
   const old=Object.keys(days).filter(x=>x<today&&entries[days[x].entry]).sort().reverse().slice(0,6);
-  const show=e&&turned.has(d)&&e.words&&e.words.length?e.words:null,key=JSON.stringify([d,due,old,show]);
+  const key=JSON.stringify([due,old,today]);
   if(key===last)return;last=key;
   again.hidden=!due;again.replaceChildren(el('h3','',due===1?'1 Ausdruck wartet':due+' Ausdrücke warten'),el('p','en','Zeit zum Wiederholen.'));
   const b=el('button','go','Wiederholen');b.onclick=()=>{newRound('due');go('quiz')};again.append(b);
-  /* the words would give the answer away, so they come once the card is turned */
-  words.hidden=!show;words.replaceChildren(el('h3','','Passende Wörter'));
-  if(show){const u=el('ul','voc');for(const w of show){const li=el('li'),n=el('span','en',w.en);n.lang='en';li.append(el('b','',w.de),n);u.append(li)}words.append(u)}
   past.replaceChildren(el('h3','','Letzte Tage'));
   if(!old.length)past.append(el('p','en','Ab morgen findest du hier deine letzten Ausdrücke.'));
   else{const u=el('ul','list');for(const x of old){const li=el('li'),b=el('button'),t=el('b');t.append(entries[days[x].entry].text);
     b.append(t,el('span','',nice(x,{weekday:'long',day:'numeric',month:'long'})));b.onclick=()=>{from='today';go('today',x)};li.append(b);u.append(li)}past.append(u)}
 };
 const draw0=draw;draw=function(){draw0();paintSide()};
-new MutationObserver(paintSide).observe($('pager'),{childList:true,subtree:true,attributes:true,attributeFilter:['data-at']});
 DESK.addEventListener('change',()=>{last='';paintSide();fitAll();if($('pager').dataset.at)jump($('pager').dataset.at,true)});
 addEventListener('keydown',ev=>{
   if(!DESK.matches||ev.ctrlKey||ev.metaKey||ev.altKey||ev.defaultPrevented)return;
@@ -628,14 +615,13 @@ addEventListener('keydown',ev=>{
   if(k==='/'&&tab==='coll')return hit(()=>$('q').focus());
   if(tab==='quiz'){const o=$('quiz').querySelectorAll('.opt button')[+k-1];if(/^[1-4]$/.test(k)&&o&&!o.disabled)hit(()=>o.click());return}
   if(k==='Escape'&&open)return hit(()=>$('back').click());
+  if(k===' '&&open&&!onButton)return hit(closeCard);
   if(low==='a'&&tts){if(open)hit(()=>$('hear').click());else if(home)hit(()=>say(entries[days[card.dataset.d].entry].text));return}
   if(!home)return;
   if(k==='ArrowLeft'||k==='ArrowRight')return hit(()=>step(k==='ArrowLeft'?-1:1));
   /* a focused button outside the card keeps its own Space and Enter */
   if(onButton&&!card.contains(a))return;
-  const flipKey=()=>{getSelection().removeAllRanges();card.click()};
-  if(k===' ')return hit(flipKey);
-  if(k==='Enter'&&(!onButton||a===card.querySelector('.acts button')))hit(()=>turned.has(card.dataset.d)?(from='today',go('today',card.dataset.d)):flipKey());
+  if(k===' '||k==='Enter'&&!onButton)hit(()=>openCard(card.dataset.d,card));
 });
 }
 draw();
