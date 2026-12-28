@@ -1,4 +1,4 @@
-const V='rdt-edf2f2d902fe',FILES=["./", "bricolage.woff2", "icon-180.png", "icon-512.png", "index.html", "manifest.webmanifest", "schibsted.woff2", "start.html", "stock.json", "widget.js", "widget.json"];
+const V='rdt-43da93514b6d',FILES=["./", "bricolage.woff2", "icon-180.png", "icon-512.png", "index.html", "manifest.webmanifest", "schibsted.woff2", "start.html", "stock.json", "widget.js", "widget.json"];
 const DATA=/\/(stock|widget)\.json$/;
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 /* 'rdt-auto' marks that the open pages can update themselves. Pages from before that are reloaded here, once. */
