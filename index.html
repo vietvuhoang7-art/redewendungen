@@ -259,7 +259,7 @@ if('serviceWorker'in navigator){
   for(const n of ['pointerdown','keydown'])addEventListener(n,()=>{used=true},{passive:true});
   addEventListener('load',()=>sw.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r}).catch(()=>{}));
   sw.addEventListener('controllerchange',()=>{if(!had||!sw.controller)return;const ch=new MessageChannel();
-    ch.port1.onmessage=e=>{if(e.data==='rdt-22c5c2a174bc')return;if(!used||document.hidden)location.reload();else waiting=true};
+    ch.port1.onmessage=e=>{if(e.data==='rdt-11fc8bae71c5')return;if(!used||document.hidden)location.reload();else waiting=true};
     sw.controller.postMessage('version',[ch.port2])});
   document.addEventListener('visibilitychange',()=>{if(waiting){location.reload();return}
     if(!document.hidden){used=false;if(reg&&Date.now()-asked>6e4){asked=Date.now();reg.update().catch(()=>{})}}});
@@ -452,7 +452,7 @@ function drawDay(){
   const before=Object.keys(days).filter(x=>x<d&&days[x].entry===id).sort().pop();
   if(before){h('Schon einmal gezeigt');p('','Zuletzt am '+nice(before)+'.','de')}
   if(d===today){h('Kennst du das schon?');
-    if(swapped&&swapped.d===d){const x=el('p','','„'+swapped.text+'“ kommt nicht mehr. '),b=el('button','','Rückgängig');b.style.cssText='font-weight:700;text-decoration:underline;min-height:44px';b.onclick=()=>{b.disabled=true;unswap()};x.append(b);box.append(x)}
+    if(swapped&&swapped.d===d){const x=el('p','','„'+swapped.text+'“ kommt nicht mehr. Widget und Erinnerungen zeigen heute noch den alten Ausdruck. '),b=el('button','','Rückgängig');b.style.cssText='font-weight:700;text-decoration:underline;min-height:44px';b.onclick=()=>{b.disabled=true;unswap()};x.append(b);box.append(x)}
     const b=el('button','pill','Kenn ich schon, anderen zeigen');b.onclick=()=>{b.disabled=true;swap().then(()=>b.disabled=false)};box.append(b)}
 }
 /* only what was saved with the bookmark */
