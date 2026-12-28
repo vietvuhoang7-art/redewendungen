@@ -112,8 +112,21 @@ nav button{flex:1;min-height:50px;border-radius:26px;text-align:center;font-weig
 nav [aria-current=page]{background:var(--ink);color:light-dark(#fff,#111);font-weight:700}
 @media(prefers-reduced-transparency:reduce){:root{--glass:light-dark(#fff,#1b1b20)}}
 body{padding-top:env(safe-area-inset-top);padding-bottom:calc(100px + env(safe-area-inset-bottom))}nav{bottom:max(14px,env(safe-area-inset-bottom))}
+/* Settings screen */
+#pal{display:none}
+#settings .bar2{display:flex;align-items:center;gap:12px;padding:4px 6px 12px}#settings .bar2 h2{flex:1;margin:0}
+#settings .card{margin-bottom:12px}
+#settings .card h3{margin:0 0 4px}#settings .card>.en{margin-bottom:14px;font-size:16px}
+#settings .sw{gap:12px}
+#settings .acts+.en{margin:10px 0 0}#settings .en:empty{display:none}
+#n-settings{display:none}
+@media (min-width:900px) and (hover:hover){
+#n-settings{display:block}.pager .top .icon{display:none}
+#settings{max-width:760px}#settings .card{padding:26px 30px;margin-bottom:16px}
+#settings .bar2{padding:14px 8px 18px}
+}
 /* Computer layout. Needs a wide window and a mouse, so no iPhone ever gets it, not even turned sideways. */
-#side{display:contents}#side>.box,nav .keys{display:none}
+#side,nav .keys{display:none}
 @media (min-width:900px) and (hover:hover){
 body{padding:0 0 32px}
 main{max-width:none;margin:0 0 0 252px;padding:24px 32px 0 0}
@@ -128,7 +141,7 @@ kbd{font:600 12px/20px "Schibsted Grotesk",sans-serif;min-width:22px;padding:0 6
 #side:not([hidden]){display:grid;gap:14px}
 #side[hidden]{display:none}
 #side>.box:not([hidden]){display:block}
-#side .box,#side #pal{margin:0;padding:20px 22px;border-radius:28px}
+#side .box{margin:0;padding:20px 22px;border-radius:28px}
 #side h3{margin:0 0 6px}
 #side .list b{font-size:18px}
 #side .list button:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
@@ -239,9 +252,8 @@ addEventListener('DOMContentLoaded',()=>{
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),app=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
   if(ios&&!app){const p=el('p','note','Du bist in Safari. Füge die Seite zum Home-Bildschirm hinzu und lerne dort: Dein Fortschritt wird in Safari und in der App getrennt gespeichert. '),a=el('a','','Anleitung');a.href='start.html';p.append(a);document.querySelector('main').prepend(p)}
   /* backup of days, progress and colour */
-  const box=el('div'),h=el('p','','Dein Fortschritt'),t=el('p','en','Er liegt nur auf diesem Gerät. Sichere ihn ab und zu als Datei.'),r=el('div','acts'),
-    out=el('button','pill','Sichern'),inn=el('button','pill','Wiederherstellen'),file=el('input'),say=el('p','en');
-  box.id='backup';box.style.marginTop='22px';t.style.fontWeight='400';say.style.cssText='font-weight:400;margin-top:10px';say.setAttribute('role','status');
+  const r=el('div','acts'),out=el('button','pill','Sichern'),inn=el('button','pill','Wiederherstellen'),file=el('input'),say=el('p','en');
+  say.setAttribute('role','status');
   file.type='file';file.accept='.json,application/json';file.hidden=true;
   out.onclick=async()=>{const text=JSON.stringify({app:'redewendung',v:1,data:JSON.parse(localStorage.getItem('rdt-local')||'{}'),color:localStorage.getItem('rdt-color')});
     const f=new File([text],'redewendung-'+isoLocal()+'.json',{type:'application/json'});
@@ -252,7 +264,7 @@ addEventListener('DOMContentLoaded',()=>{
       if(j.app!=='redewendung'||!j.data||typeof j.data!=='object')throw 0;
       localStorage.setItem('rdt-local',JSON.stringify(j.data));if(/^#[0-9a-f]{6}$/i.test(j.color||''))localStorage.setItem('rdt-color',j.color);location.reload()}
     catch(e){say.textContent='Diese Datei ist keine Sicherung dieser App.'}file.value=''};
-  r.append(out,inn,file);box.append(h,t,r,say);document.getElementById('pal').append(box);
+  r.append(out,inn,file);document.getElementById('set-data').append(r,say);
 });
 }
 </script>
@@ -310,7 +322,7 @@ function draw(){
   $('day').hidden=tab!=='today'||!shown();$('coll').hidden=tab!=='coll';$('quiz').hidden=tab!=='quiz';
   for(const t of ['today','quiz','coll'])t===tab?$('n-'+t).setAttribute('aria-current','page'):$('n-'+t).removeAttribute('aria-current');
   {const n=dueList().length,q=$('n-quiz');q.textContent='Quiz';if(n){const g=el('span','badge',n);g.setAttribute('aria-label',n+' zum Wiederholen');q.append(g)}}
-  if(tab==='today')drawDay();else if(tab==='coll')drawList();else if(!round)newRound();
+  if(tab==='today')drawDay();else if(tab==='coll')drawList();else if(tab==='quiz'&&!round)newRound();
 }
 function row(d){const id=days[d].entry,e=entries[id],n=step4(id),li=el('li'),b=el('button',n>3?'done':''),t=el('b'),k=el('span','steps');
   t.append(phrase(e.text));for(let i=0;i<4;i++)k.append(el('i',i<n?'on':''));
@@ -325,7 +337,7 @@ function page(d){
   const top=()=>{const t=el('div','top');t.append(el('span','',nice(d,{weekday:'long',day:'numeric',month:'long'})));return t};
   const add=(box,cls,label,html,f)=>{const b=el('button',cls,html?null:label);if(html){b.innerHTML=html;b.setAttribute('aria-label',label)}b.onclick=ev=>{ev.stopPropagation();f()};box.append(b);return b};
   const front=()=>{const f=el('div','face front'),t=top(),h=el('h2'),w=el('span'),a=el('div','acts');
-    if(d===today)add(t,'pill','Farbe',null,()=>{const p=$('pal');p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({block:'nearest'})});
+    if(d===today)add(t,'icon','Einstellungen',GEAR,showSettings);
     w.append(phrase(e.text));h.append(w);
     add(a,'pill full','Karte umdrehen',null,()=>flip());if(tts)add(a,'icon','Ausdruck anhören',ICON,()=>say(e.text));
     f.append(t,h);if(FREQ[e.f])f.append(el('p','hint',FREQ[e.f][0]));f.append(el('p','','Weißt du, was das heißt? Rate zuerst.'),a);f.onclick=()=>flip();return f};
@@ -527,15 +539,35 @@ $('q').oninput=$('f').onchange=drawList;
 $('hear').onclick=()=>{const s=shown();if(s&&tts)say(s.e.text)};
 $('save').onclick=()=>{const s=shown();if(s)saveIt(s.v.entry)};
 document.addEventListener('visibilitychange',()=>document.hidden||wake());setInterval(wake,60000);
+/* Settings screen: colour, speed of the voice, backup, guide. Runs inside the block of the original script. */
+const GEAR=svg('M9.700 3h4.600l.6 2.700 1.700 1 2.600-.9 2.300 4-2 1.800v2l2 1.800-2.300 4-2.600-.9-1.700 1-.6 2.700H9.700l-.6-2.700-1.700-1-2.600.9-2.300-4 2-1.800v-2l-2-1.800 2.300-4 2.600.9 1.700-1zM12 9.200a3.300 3.300 0 1 0 0 6.600 3.300 3.300 0 0 0 0-6.600');
+let setBack=['today',null];
+const showSettings=()=>{if(tab!=='settings'){setBack=[tab,open];go('settings')}};
+const hideSettings=()=>go(...setBack);
+{
+const s=el('section');s.id='settings';s.hidden=true;
+const bar=el('div','bar2'),done=el('button','pill','Fertig');done.id='set-done';done.onclick=hideSettings;bar.append(el('h2','title','Einstellungen'),done);
+const group=(id,h,t)=>{const c=el('div','card');c.id=id;c.append(el('h3','',h),el('p','en',t));return c};
+const look=group('set-look','Farbe','Die Akzentfarbe für Knöpfe und das Schlüsselwort.');look.append($('sw'));
+const voice=group('set-voice','Tempo beim Anhören','Gilt für alle Ausdrücke und Beispiele.'),seg=el('div','seg');voice.append(seg);
+const data=group('set-data','Dein Fortschritt','Er liegt nur auf diesem Gerät. Sichere ihn ab und zu als Datei oder übertrage ihn so auf ein anderes Gerät.');
+const help=group('set-help','Widget und Erinnerungen','So kommen sie auf dein iPhone.'),a=el('a','','Anleitung öffnen');a.href='start.html';help.append(a);
+s.append(bar,look,voice,data,help);document.querySelector('main').append(s);
+const n=el('button','','Einstellungen');n.id='n-settings';n.onclick=showSettings;document.querySelector('nav').append(n);
+const drawBase=draw;draw=function(){drawBase();
+  const on=tab==='settings';s.hidden=!on;on?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current');
+  if(!on)return;msg('');voice.hidden=!tts;
+  seg.replaceChildren(...[['Normal',false],['Langsam',true]].map(([t,k])=>{const b=el('button','pill',t);b.setAttribute('aria-pressed',slow===k);b.onclick=()=>{slow=k;savePrefs();draw();seg.children[+k].focus()};return b}))};
+}
 /* Computer layout: a side column next to the card, and the keyboard. Runs inside the block of the original script and uses its
    functions (draw, go, step, dueList, newRound, phrase, nice) and state (tab, open, days, entries, turned, today). */
 const DESK=matchMedia('(min-width:900px) and (hover:hover)');
 {
 const side=el('aside');side.id='side';side.setAttribute('aria-label','Überblick');
 const again=el('div','card box'),words=el('div','card box'),past=el('div','card box');
-side.append(again,words,past,$('pal'));$('day').append(side);
+side.append(again,words,past);$('day').append(side);
 const keys=el('p','keys');keys.setAttribute('aria-label','Tasten');
-for(const[k,t]of [['Leertaste','Karte umdrehen'],['← →','Tage wechseln'],['Enter','Mehr dazu'],['1–4','Antwort wählen'],['A','Anhören'],['H Q S','Bereich wechseln'],['Esc','Zurück']])keys.append(el('kbd','',k),el('span','',t));
+for(const[k,t]of [['Leertaste','Karte umdrehen'],['← →','Tage wechseln'],['Enter','Mehr dazu'],['1–4','Antwort wählen'],['A','Anhören'],['H Q S E','Bereich wechseln'],['Esc','Zurück']])keys.append(el('kbd','',k),el('span','',t));
 document.querySelector('nav').append(keys);
 let last='';
 const paintSide=()=>{
@@ -566,6 +598,8 @@ addEventListener('keydown',ev=>{
   if(low==='h')return hit(()=>$('n-today').click());
   if(low==='q')return hit(()=>$('n-quiz').click());
   if(low==='s')return hit(()=>$('n-coll').click());
+  if(low==='e')return hit(showSettings);
+  if(k==='Escape'&&tab==='settings')return hit(hideSettings);
   if(k==='/'&&tab==='coll')return hit(()=>$('q').focus());
   if(tab==='quiz'){const o=$('quiz').querySelectorAll('.opt button')[+k-1];if(/^[1-4]$/.test(k)&&o&&!o.disabled)hit(()=>o.click());return}
   if(k==='Escape'&&open)return hit(()=>$('back').click());
