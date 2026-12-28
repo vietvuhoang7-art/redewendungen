@@ -45,7 +45,9 @@ main{max-width:680px;margin:auto;padding:14px 14px 0;display:block}
 .hero h2 em,.done em{color:var(--key)}
 .face{display:flex;flex-direction:column;gap:14px;flex:1}
 .hero{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.sr:not(:focus-visible){position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
+.hero:has(.sr:focus-visible){outline:2px solid var(--mut);outline-offset:3px}
+/* for keyboard and screen reader only: never visible, the card shows the focus */
+.sr{position:absolute;width:1px;height:1px;min-height:0;padding:0!important;border:0;overflow:hidden;clip-path:inset(50%)}
 .front h2{margin:0;flex:1;display:flex;flex-direction:column;justify-content:center}
 .flip-a{animation:fa .16s ease-in forwards}.flip-b{animation:fb .22s ease-out}
 @keyframes fa{to{transform:perspective(1100px) rotateY(88deg)}}@keyframes fb{from{transform:perspective(1100px) rotateY(-88deg)}}
@@ -256,7 +258,7 @@ if('serviceWorker'in navigator){
   for(const n of ['pointerdown','keydown'])addEventListener(n,()=>{used=true},{passive:true});
   addEventListener('load',()=>sw.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r}).catch(()=>{}));
   sw.addEventListener('controllerchange',()=>{if(!had||!sw.controller)return;const ch=new MessageChannel();
-    ch.port1.onmessage=e=>{if(e.data==='rdt-d61cbf626d3d')return;if(!used||document.hidden)location.reload();else waiting=true};
+    ch.port1.onmessage=e=>{if(e.data==='rdt-637c3d053803')return;if(!used||document.hidden)location.reload();else waiting=true};
     sw.controller.postMessage('version',[ch.port2])});
   document.addEventListener('visibilitychange',()=>{if(waiting){location.reload();return}
     if(!document.hidden){used=false;if(reg&&Date.now()-asked>6e4){asked=Date.now();reg.update().catch(()=>{})}}});
@@ -372,7 +374,7 @@ function page(d){
   const front=()=>{const f=el('div','face front'),t=top(),h=el('h2'),w=el('span'),a=el('div','acts');
     add(t,'icon','Einstellungen',GEAR,showSettings);
     w.append(phrase(e.text));h.append(w);
-    add(a,'pill full','Karte umdrehen',null,()=>openCard(d,c));if(tts)add(a,'icon','Ausdruck anhören',ICON,()=>say(e.text));
+    add(a,'pill sr','Karte umdrehen',null,()=>openCard(d,c));if(tts)add(a,'icon','Ausdruck anhören',ICON,()=>say(e.text));
     f.append(t,h);if(FREQ[e.f])f.append(el('p','hint',FREQ[e.f][0]));f.append(el('p','','Weißt du, was das heißt? Rate zuerst.'),a);return f};
   c.append(front());c.onclick=ev=>{if(plainTap(ev,c))openCard(d,c)};
   return c;
@@ -615,7 +617,7 @@ const side=el('aside');side.id='side';side.setAttribute('aria-label','Überblick
 const again=el('div','card box'),past=el('div','card box');
 side.append(again,past);$('day').append(side);
 const keys=el('p','keys');keys.setAttribute('aria-label','Tasten');
-for(const[k,t]of [['Leertaste','Karte umdrehen'],['← →','Tage wechseln'],['1–4','Antwort wählen'],['A','Anhören'],['T','Englisch zeigen'],['H Q S E','Bereich wechseln'],['Esc','Zurück']])keys.append(el('kbd','',k),el('span','',t));
+for(const[k,t]of [['Leertaste','Umdrehen'],['← →','Tage wechseln'],['1–4','Antwort wählen'],['A','Anhören'],['T','Englisch zeigen'],['H Q S E','Bereich wechseln'],['Esc','Zurück']])keys.append(el('kbd','',k),el('span','',t));
 document.querySelector('nav').append(keys);
 document.querySelector('#detail .top').insertBefore(enButton(),$('meta'));
 let last='';
