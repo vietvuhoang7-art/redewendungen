@@ -89,7 +89,7 @@ h3{font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.015em;margin:
 .say{width:44px;height:44px;padding:10px}.say svg{width:24px;height:24px;display:block}
 .voc li{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.voc b{font-weight:500}
 a{color:inherit;font-weight:700;overflow-wrap:anywhere;text-underline-offset:3px}
-.find{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px;margin-bottom:8px}
+#q{margin-bottom:12px}
 input[type=search],select{min-height:48px;font-size:16px;padding:0 14px;border:0;background:var(--soft);border-radius:14px;width:100%}
 .title{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:4px 0 16px}
 .pick{margin-bottom:16px}.pick{gap:4px;flex-wrap:nowrap}.pick .pill{padding:0 6px;font-size:16px;flex:1 1 auto;justify-content:center;text-align:center}
@@ -103,7 +103,7 @@ input[type=search],select{min-height:48px;font-size:16px;padding:0 14px;border:0
 .go{min-height:54px;padding:0 24px;border-radius:27px;background:var(--hero);color:var(--on);font-weight:700;margin:18px 8px 0 0}
 #settings .bar2{display:flex;align-items:center;gap:12px;padding:4px 6px 12px}#settings .bar2 h2{flex:1;margin:0}
 #settings .card{margin-bottom:12px}#settings .card h3{margin:0 0 4px}#settings .card>.en{margin-bottom:14px;font-size:16px}
-#settings .sw{gap:12px}
+#settings .sw{gap:12px}#known li{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 0}#known b{flex:1;font-weight:700}#known .pill{flex:none;font-size:15px}
 /* English is hidden until the EN button shows it (data-en on the root element) */
 :root:not([data-en]) main [lang=en],:root[data-en] .nur-de{display:none!important}
 .enb{flex:none}.enb:not([aria-pressed=true]){color:var(--mut)}
@@ -189,18 +189,19 @@ main>#quiz{max-width:860px;padding:32px 40px 40px;min-height:min(calc(100vh - 56
 </section>
 <section id="quiz" class="card" hidden></section>
 <section id="coll" class="card" hidden>
- <h2 class="title">Sammlung</h2>
+ <h2 class="title">Gemerkt</h2>
  <p id="count" class="big" style="margin:-8px 0 14px"></p>
- <div class="find"><input id="q" type="search" placeholder="Suchen" aria-label="Sammlung durchsuchen"><select id="f" aria-label="Filtern"><option value="">Alle</option><option value="saved">Gemerkt</option><option value="done">Gelernt</option><option value="todo">Noch offen</option><option>Redewendung</option><option>Umgangssprache</option><option>Alltagswort</option><option>Trend</option><option value="derb">Derb</option><option value="known">Kenn ich</option></select></div>
+ <input id="q" type="search" placeholder="Suchen" aria-label="Gemerkte Ausdrücke durchsuchen">
  <ul class="cards" id="list"></ul><p id="none" class="en" hidden></p>
 </section>
 <section id="settings" hidden>
  <div class="bar2"><h2 class="title">Einstellungen</h2><button class="pill" id="set-done">Fertig</button></div>
  <div class="card" id="set-look"><h3>Farbe</h3><p class="en">Die Akzentfarbe für Knöpfe und das Schlüsselwort.</p><div class="sw" id="sw"></div></div>
  <div class="card" id="set-voice"><h3>Tempo beim Anhören</h3><p class="en">Gilt für alle Ausdrücke und Beispiele.</p><div class="seg" id="tempo"></div></div>
+ <div class="card" id="set-known"><h3>Kenn ich schon</h3><p class="en">Diese Ausdrücke kommen nicht mehr. Du kannst sie wieder aufnehmen.</p><ul id="known"></ul></div>
 </section>
 </main>
-<nav><button id="n-today">Heute</button><button id="n-quiz">Quiz</button><button id="n-coll">Sammlung</button></nav>
+<nav><button id="n-today">Heute</button><button id="n-quiz">Quiz</button><button id="n-coll">Gemerkt</button></nav>
 <script>
 /* Day picking. Never repeats an entry within GAP days of any other day it is planned or shown. */
 const GAP=14;
@@ -258,7 +259,7 @@ if('serviceWorker'in navigator){
   for(const n of ['pointerdown','keydown'])addEventListener(n,()=>{used=true},{passive:true});
   addEventListener('load',()=>sw.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r}).catch(()=>{}));
   sw.addEventListener('controllerchange',()=>{if(!had||!sw.controller)return;const ch=new MessageChannel();
-    ch.port1.onmessage=e=>{if(e.data==='rdt-bde5e84c44c5')return;if(!used||document.hidden)location.reload();else waiting=true};
+    ch.port1.onmessage=e=>{if(e.data==='rdt-61670c041bf5')return;if(!used||document.hidden)location.reload();else waiting=true};
     sw.controller.postMessage('version',[ch.port2])});
   document.addEventListener('visibilitychange',()=>{if(waiting){location.reload();return}
     if(!document.hidden){used=false;if(reg&&Date.now()-asked>6e4){asked=Date.now();reg.update().catch(()=>{})}}});
@@ -359,13 +360,16 @@ const showSettings=()=>{if(tab!=='settings'){setBack=[tab,open];go('settings')}}
 const tempo=g=>{
   if(!g.children.length)for(const[t,k]of [['Normal',false],['Langsam',true]]){const b=el('button','pill',t);b.onclick=()=>{slow=k;savePrefs();tempo(g)};g.append(b)}
   [...g.children].forEach((b,i)=>b.setAttribute('aria-pressed',slow===!!i))};
-function drawSettings(){$('set-voice').hidden=!tts;tempo($('tempo'))}
+function drawSettings(){$('set-voice').hidden=!tts;tempo($('tempo'));
+  const k=Object.keys(entries||{}).filter(i=>entries[i].known);$('set-known').hidden=!k.length;
+  $('known').replaceChildren(...k.map(i=>{const li=el('li'),b=el('button','pill','Wieder aufnehmen');b.setAttribute('aria-label',entries[i].text+' wieder aufnehmen');
+    b.onclick=()=>{b.disabled=true;setKnown(i,false).catch(()=>{b.disabled=false})};li.append(el('b','',entries[i].text),b);return li}))}
 function row(d){const id=days[d].entry,e=entries[id],n=step4(id),li=el('li'),b=el('button',n>3?'done':''),t=el('b'),k=el('span','steps');
   t.append(phrase(e.text));for(let i=0;i<4;i++)k.append(el('i',i<n?'on':''));
   k.setAttribute('role','img');k.setAttribute('aria-label',n>3?'Gelernt':n+' von 4 Wiederholungen geschafft');
-  b.append(t,el('span','nur-de',e.de),Object.assign(el('span','',e.en),{lang:'en'}));if(saved.has(id))b.append(el('span','','Gemerkt'));b.append(k);
+  b.append(t,el('span','nur-de',e.de),Object.assign(el('span','',e.en),{lang:'en'}));b.append(k);
   b.onclick=()=>{from=tab;go('today',d)};li.append(b);return li}
-const PAGES=8;let pageKey='';
+const PAGES=30;let pageKey='';
 function saveIt(id){return mine.doc(id).set({...mineRaw[id],saved:!saved.has(id)}).catch(()=>msg('Merken hat nicht geklappt. Versuch es gleich noch einmal.'))}
 function page(d){
   const e=entries[days[d].entry],c=el('article','hero');c.dataset.d=d;
@@ -391,7 +395,7 @@ function turn(out,then,into){
 const quietFocus=b=>b&&b.focus({preventScroll:true,focusVisible:false});
 const cardOf=d=>[...$('pager').children].find(c=>c.dataset.d===d);
 function openCard(d,c){turn(c,()=>{from='today';go('today',d);quietFocus($('back'))},()=>$('sheet'))}
-/* back to the front of the same day; a day too old for the start screen goes back to the collection */
+/* back to the front of the same day; a day too old for the start screen goes back to where it was opened */
 function closeCard(){const d=open,here=recentDays().includes(d);
   turn($('sheet'),()=>{if(here){go('today');jump(d,true);quietFocus(cardOf(d).querySelector('.acts button'))}else go(from);from='today'},()=>here&&cardOf(d))}
 /* the phrase on the front is as large as its longest word and half of the screen allow */
@@ -451,19 +455,14 @@ function drawDay(){
     if(swapped&&swapped.d===d){const x=el('p','','„'+swapped.text+'“ kommt nicht mehr. '),b=el('button','','Rückgängig');b.style.cssText='font-weight:700;text-decoration:underline;min-height:44px';b.onclick=()=>{b.disabled=true;unswap()};x.append(b);box.append(x)}
     const b=el('button','pill','Kenn ich schon, anderen zeigen');b.onclick=()=>{b.disabled=true;swap().then(()=>b.disabled=false)};box.append(b)}
 }
+/* only what was saved with the bookmark */
 function drawList(){
-  const q=$('q').value.trim().toLowerCase(),f=$('f').value;
-  if(f==='known'){const k=Object.keys(entries||{}).filter(i=>entries[i].known&&(!q||(entries[i].text+' '+entries[i].en).toLowerCase().includes(q)));
-    $('list').replaceChildren(...k.map(i=>{const li=el('li'),b=el('button');b.className='done';const t=el('b');t.append(phrase(entries[i].text));b.append(t,el('span','','Antippen, um den Ausdruck wieder aufzunehmen'));
-      b.onclick=()=>{b.disabled=true;setKnown(i,false).catch(()=>{b.disabled=false})};li.append(b);return li}));
-    $('none').hidden=k.length>0;$('none').textContent='Hier stehen Ausdrücke, die du als bekannt markiert hast.';return}
-  const seen=seenDays(),good=seen.filter(d=>step4(days[d].entry)>3).length;
-  $('count').textContent=seen.length?good+' von '+seen.length+' gelernt. Eine Karte leuchtet auf, wenn du sie viermal richtig wiederholt hast.':'';
-  const r=seen.filter(d=>{const id=days[d].entry,e=entries[id];
-    if(f==='saved'?!saved.has(id):f==='done'?step4(id)<4:f==='todo'?step4(id)>3:f==='derb'?e.tone!=='derb':f&&e.type!==f)return false;
-    return !q||[e.text,e.de,e.en,e.eq,e.literal].join(' ').toLowerCase().includes(q)});
+  const q=$('q').value.trim().toLowerCase(),all=seenDays().filter(d=>saved.has(days[d].entry)),good=all.filter(d=>step4(days[d].entry)>3).length;
+  $('q').hidden=!all.length;$('count').hidden=!all.length;
+  $('count').textContent=(all.length===1?'1 Ausdruck':all.length+' Ausdrücke')+', '+good+' davon gelernt. Eine Karte leuchtet auf, wenn du sie viermal richtig wiederholt hast.';
+  const r=all.filter(d=>{const e=entries[days[d].entry];return !q||[e.text,e.de,e.en,e.eq,e.literal].join(' ').toLowerCase().includes(q)});
   $('list').replaceChildren(...r.map(row));$('none').hidden=r.length>0;
-  $('none').textContent=q||f?'Nichts gefunden. Ändere die Suche oder den Filter.':'Hier sammeln sich alle Redewendungen, die du schon gesehen hast.';
+  $('none').textContent=all.length?'Nichts gefunden. Versuch ein anderes Wort.':'Noch nichts gemerkt. Dreh eine Karte um und tippe auf das Lesezeichen, dann findest du den Ausdruck hier wieder.';
 }
 
 /* Quiz. 'due': spaced repetition over phrases already seen. A phrase comes back 1 day after it was shown, then after 3, 7 and 16 days;
@@ -592,7 +591,7 @@ $('back').onclick=()=>{if(from==='today')closeCard();else{go(from);from='today'}
 $('hear').innerHTML=ICON;$('save').innerHTML=MARK;$('older').innerHTML=LEFT;$('newer').innerHTML=RIGHT;$('older').onclick=()=>step(-1);$('newer').onclick=()=>step(1);
 {let t;$('pager').onscroll=()=>{clearTimeout(t);t=setTimeout(()=>{const p=$('pager');if(!p.clientWidth)return;const m=p.scrollLeft+p.clientWidth/2;let best=null,w=1e9;for(const c of p.children){const k=Math.abs(c.offsetLeft-p.offsetLeft+c.offsetWidth/2-m);if(k<w){w=k;best=c}}if(best)where(best.dataset.d)},80)}}
 $('pager').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}};
-$('q').oninput=$('f').onchange=drawList;
+$('q').oninput=drawList;
 $('hear').onclick=()=>{const s=shown();if(s&&tts)say(s.e.text)};
 $('save').onclick=()=>{const s=shown();if(s)saveIt(s.v.entry)};
 document.addEventListener('visibilitychange',()=>document.hidden||wake());setInterval(wake,60000);
@@ -616,7 +615,7 @@ const side=el('aside');side.id='side';side.setAttribute('aria-label','Überblick
 const again=el('div','card box'),past=el('div','card box');
 side.append(again,past);$('day').append(side);
 const keys=el('p','keys');keys.setAttribute('aria-label','Tasten');
-for(const[k,t]of [['Leertaste','Umdrehen'],['← →','Tage wechseln'],['1–4','Antwort wählen'],['A','Anhören'],['T','Englisch zeigen'],['H Q S E','Bereich wechseln'],['Esc','Zurück']])keys.append(el('kbd','',k),el('span','',t));
+for(const[k,t]of [['Leertaste','Umdrehen'],['← →','Tage wechseln'],['1–4','Antwort wählen'],['A','Anhören'],['T','Englisch zeigen'],['H Q G E','Bereich wechseln'],['Esc','Zurück']])keys.append(el('kbd','',k),el('span','',t));
 document.querySelector('nav').append(keys);
 document.querySelector('#detail .top').insertBefore(enButton(),$('meta'));
 let last='';
@@ -643,7 +642,7 @@ addEventListener('keydown',ev=>{
   const low=k.toLowerCase();
   if(low==='h')return hit(()=>$('n-today').click());
   if(low==='q')return hit(()=>$('n-quiz').click());
-  if(low==='s')return hit(()=>$('n-coll').click());
+  if(low==='g')return hit(()=>$('n-coll').click());
   if(low==='t')return hit(toggleEnglish);
   if(low==='e')return hit(showSettings);
   if(k==='Escape'&&tab==='settings')return hit(hideSettings);
