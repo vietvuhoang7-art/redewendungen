@@ -90,6 +90,7 @@ a{color:inherit;font-weight:700;overflow-wrap:anywhere;text-underline-offset:3px
 .find{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px;margin-bottom:8px}
 input[type=search],select{min-height:48px;font-size:16px;padding:0 14px;border:0;background:var(--soft);border-radius:14px;width:100%}
 .title{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:4px 0 16px}
+.pick{margin-bottom:16px}.pick .pill{padding:0 14px;font-size:16px}
 #quiz h2{font-weight:800;font-size:clamp(28px,8vw,40px);line-height:1.08;letter-spacing:-.025em;margin:8px 0 20px;overflow-wrap:break-word}
 .bar{height:6px;border-radius:3px;background:var(--soft);margin-bottom:18px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
 .opt{display:grid;gap:10px;margin-bottom:18px}
@@ -178,7 +179,7 @@ main>#quiz{max-width:860px;padding:32px 40px 40px;min-height:min(calc(100vh - 56
  <div id="detail" hidden>
   <div class="hero open" id="sheet"><div class="top"><button class="pill" id="back">Zurück</button><span id="meta"></span></div>
    <h2 id="phrase"></h2>
-   <div class="acts"><button class="pill full" id="d-quiz">Quiz dazu</button><button class="pill" id="hear" hidden>Anhören</button><button class="pill" id="save" aria-pressed="false" hidden>Merken</button></div></div>
+   <div class="acts"><button class="icon" id="hear" aria-label="Ausdruck anhören" hidden></button><button class="icon" id="save" aria-label="Merken" aria-pressed="false" hidden></button></div></div>
   <div class="card" id="info" style="margin-top:12px"></div>
  </div>
 </section>
@@ -246,7 +247,18 @@ const speak=(what,o={})=>{
   return Promise.resolve()};
 window.claude={use:async n=>n==='tts'&&synth?{speak}:null};
 
-if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* New versions come by themselves. The page asks for one at the start and whenever you come back to it. It reloads at once if you
+   have not touched anything yet, else the next time you leave, so that a quiz is never cut off. */
+if('serviceWorker'in navigator){
+  const sw=navigator.serviceWorker,had=!!sw.controller;let used=false,waiting=false,reg,asked=Date.now();
+  for(const n of ['pointerdown','keydown'])addEventListener(n,()=>{used=true},{passive:true});
+  addEventListener('load',()=>sw.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r}).catch(()=>{}));
+  sw.addEventListener('controllerchange',()=>{if(!had||!sw.controller)return;const ch=new MessageChannel();
+    ch.port1.onmessage=e=>{if(e.data==='rdt-98f956aa311f')return;if(!used||document.hidden)location.reload();else waiting=true};
+    sw.controller.postMessage('version',[ch.port2])});
+  document.addEventListener('visibilitychange',()=>{if(waiting){location.reload();return}
+    if(!document.hidden){used=false;if(reg&&Date.now()-asked>6e4){asked=Date.now();reg.update().catch(()=>{})}}});
+}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 addEventListener('DOMContentLoaded',()=>{
@@ -406,7 +418,7 @@ function drawDay(){
   $('back').classList.toggle('sr',from==='today');   /* a tap on the card does the same */
   $('meta').textContent=nice(d,{day:'numeric',month:'long'})+' · '+(e.type||'Redewendung')+(e.tone==='derb'?' · derb':'');
   $('phrase').replaceChildren(phrase(e.text));$('hear').hidden=!tts;$('save').hidden=!mine;
-  $('save').setAttribute('aria-pressed',saved.has(id));$('save').textContent=saved.has(id)?'Gemerkt':'Merken';
+  $('save').setAttribute('aria-pressed',saved.has(id));
   const box=$('info');box.textContent='';
   const h=t=>box.append(el('h3','',t)),p=(c,t,l)=>{if(!t)return;const x=el('p',c,t);x.lang=l;box.append(x)};
   h('Bedeutung');p('big',e.de,'de');p('en',e.en,'en');
@@ -462,7 +474,7 @@ function dueList(){if(!entries||!days||!mine||!mineLive)return[];const firstDay=
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function newRound(mode,id){
   if(!entries||!days){$('quiz').textContent='Das Quiz wird geladen …';return}
-  const due=dueList();mode=mode||(due.length?'due':'mix');
+  const due=dueList();const now=days[today]&&days[today].entry;if(!mode||mode==='today'){mode=!mode&&due.length?'due':entries[now]?'one':'mix';id=now}
   const ids=seenDays().map(d=>days[d].entry),all=Object.values(entries).filter(e=>e.text),voc=all.flatMap(e=>e.words||[]);
   const reply=e=>e.dialog&&e.dialog.length>1?e.dialog[e.dialog.length-1].de:null;
   const opts=(right,pool)=>mix([right,...mix([...new Set(pool)].filter(x=>x&&x!==right)).slice(0,3)]);
@@ -490,12 +502,15 @@ function drawQuiz(){
   const b=$('quiz'),R=round,x=R.qs[R.i];b.textContent='';
   const add=(t,f)=>{const g=el('button','go',t);g.onclick=f;b.append(g);return g};
   if(!R.qs.length){b.append(el('p','','Sobald du die erste Redewendung gesehen hast, geht das Quiz los.'));round=null;return}
+  /* what the quiz is about: today's phrase, the ones due for repetition, or all seen so far */
+  {const n=dueList().length,g=el('div','seg pick');g.setAttribute('role','group');g.setAttribute('aria-label','Was willst du üben?');
+    for(const[m,t]of [['today','Heute'],['due','Wiederholen'+(n?' ('+n+')':'')],['mix','Gemischt']]){if(m==='due'&&!n&&R.mode!=='due')continue;
+      const k=el('button','pill',t);k.setAttribute('aria-pressed',m==='today'?R.mode==='one':R.mode===m);k.onclick=()=>{newRound(m);scrollTo(0,0)};g.append(k)}b.append(g)}
   const bar=el('div','bar'),fill=el('i');fill.style.width=100*R.i/R.qs.length+'%';bar.append(fill);b.append(bar);
   if(!x){const left=dueList().length;b.append(el('p','en','Geschafft'),el('h2','',R.ok+' von '+R.qs.length+' richtig'),
       el('p','',R.mode==='due'?'Richtige Antworten kommen später wieder, falsche schon morgen.':left?'Zum Wiederholen sind noch '+left+' offen.':'Für heute ist nichts mehr zu wiederholen.'));
-    if(left)add('Wiederholen ('+left+')',()=>{newRound('due');scrollTo(0,0)});add('Gemischtes Quiz',()=>{newRound('mix');scrollTo(0,0)});add('Zurück zu heute',()=>{round=null;go('today')});return}
-  const head={due:'Wiederholen',one:'Zu „'+(R.only?entries[R.only].text:'')+'“',mix:'Gemischt'}[R.mode];
-  b.append(el('p','en',head+' · '+(R.i+1)+' von '+R.qs.length),el('p','big',x.ask),el(x.long?'h3':'h2','',x.q));if(x.then)b.append(el('p','big',x.then));b.lastChild.style.marginBottom='16px';
+    add('Zurück zu heute',()=>{round=null;go('today')});return}
+  b.append(el('p','en',(R.i+1)+' von '+R.qs.length),el('p','big',x.ask),el(x.long?'h3':'h2','',x.q));if(x.then)b.append(el('p','big',x.then));b.lastChild.style.marginBottom='16px';
   const o=el('div','opt');b.append(o);
   for(const t of x.o){const k=el('button','',t);o.append(k);k.onclick=()=>{
     const good=t===x.a;if(good)R.ok++;
@@ -553,8 +568,7 @@ $('n-quiz').onclick=()=>{if(round&&round.i>=round.qs.length)round=null;go('quiz'
 $('n-coll').onclick=()=>go('coll');
 $('set-done').onclick=hideSettings;$('detail').append(enButton());
 $('back').onclick=()=>{if(from==='today')closeCard();else{go(from);from='today'}};$('sheet').onclick=ev=>{if(plainTap(ev,$('sheet')))closeCard()};
-$('d-quiz').onclick=()=>{const s=shown();if(s){newRound('one',s.v.entry);go('quiz')}};
-$('older').innerHTML=LEFT;$('newer').innerHTML=RIGHT;$('older').onclick=()=>step(-1);$('newer').onclick=()=>step(1);
+$('hear').innerHTML=ICON;$('save').innerHTML=MARK;$('older').innerHTML=LEFT;$('newer').innerHTML=RIGHT;$('older').onclick=()=>step(-1);$('newer').onclick=()=>step(1);
 {let t;$('pager').onscroll=()=>{clearTimeout(t);t=setTimeout(()=>{const p=$('pager');if(!p.clientWidth)return;const m=p.scrollLeft+p.clientWidth/2;let best=null,w=1e9;for(const c of p.children){const k=Math.abs(c.offsetLeft-p.offsetLeft+c.offsetWidth/2-m);if(k<w){w=k;best=c}}if(best)where(best.dataset.d)},80)}}
 $('pager').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}};
 $('q').oninput=$('f').onchange=drawList;
